@@ -182,22 +182,6 @@ $('#genBtn').onclick = async () => {
   }
 };
 
-// quiz file saved by the Claude generator artifact (same shape as draft); the server validates it again on save
-$('#importFile').onchange = async (e) => {
-  const f = e.target.files[0];
-  e.target.value = '';
-  $('#importErr').textContent = '';
-  if (!f) return;
-  try {
-    const d = JSON.parse(await f.text());
-    if (!Array.isArray(d?.questions) || !d.questions.length || typeof d.title !== 'string') throw 0;
-    draft = d;
-    showDraft();
-  } catch {
-    $('#importErr').textContent = 'Claude 생성기에서 저장한 파일이 아니에요.';
-  }
-};
-
 function showDraft() {
   $('#preview').hidden = false;
   $('#analysis').replaceChildren(analysisView(draft.analysis) || '');
