@@ -6,7 +6,6 @@ let draft = null;                  // generated quiz waiting for review
 
 // ---------- login ----------
 const pwHeader = () => ({ 'x-admin-password': store.get('adminPw', '') });
-$('#pw').value = store.get('adminPw', '');
 $('#loginBtn').onclick = async () => {
   $('#loginErr').textContent = '';
   try {
@@ -19,8 +18,10 @@ $('#loginBtn').onclick = async () => {
     $('#loginErr').textContent = e.message;
   }
 };
-$('#pw').onkeydown = (e) => e.key === 'Enter' && $('#loginBtn').click();
-if ($('#pw').value) $('#loginBtn').click();
+$('#pw').onkeydown = (e) => { if (e.key === 'Enter') $('#loginBtn').click(); }; // must not return false: that blocks typing
+// this script loads after the admin screen is shown, so never overwrite what was already typed
+const savedPw = store.get('adminPw', '');
+if (savedPw && !$('#pw').value) { $('#pw').value = savedPw; $('#loginBtn').click(); }
 
 // ---------- photos ----------
 async function toCanvas(file) {
@@ -70,7 +71,10 @@ const prompt = (m) => `너는 한국 고등학교 내신 시험 출제 전문가
 - 사진 속 그림·그래프·표·도표·지도·실험 장치·도형은 적극적으로 문제에 활용해. 특히 올해 프린트의 그림과, 작년 시험에서 그림이 나왔던 유형은 그림 문제로 만들어.
 - 그림을 쓰는 문제는 figure에 {"image": 사진 번호, "box": [ymin, xmin, ymax, xmax]}를 넣어. box는 사진 크기를 0~1000으로 정규화한 좌표이고, 문제 글자나 보기는 빼고 그림 부분만 꼭 맞게 감싸.
 - 그림을 쓰는 문제는 문제 글에서 그림을 "<자료>"라고 불러. 그림 속에 정답이 그대로 적혀 있지 않은지 확인해.
-- 그림이 필요 없는 문제는 figure를 null로.`;
+- 그림이 필요 없는 문제는 figure를 null로.${m.request ? `
+
+관리자 요청사항 (위 지시와 부딪히면 이 요청을 우선해)
+${m.request}` : ''}`;
 
 const schema = {
   type: 'OBJECT',
@@ -126,7 +130,7 @@ $('#genBtn').onclick = async () => {
     ...photos.print.map((c, i) => ({ c, label: `올해 프린트 ${i + 1}쪽` })),
   ];
   if (!photos.print.length) return ($('#genErr').textContent = '올해 프린트 사진을 한 장 이상 올려 주세요.');
-  const meta = { subject: $('#subject').value.trim(), grade: $('#grade').value, scope: $('#scope').value.trim() };
+  const meta = { subject: $('#subject').value.trim(), grade: $('#grade').value, scope: $('#scope').value.trim(), request: $('#request').value.trim() };
   const parts = [{ text: prompt(meta) }];
   let bytes = 0;
   images.forEach((im, i) => {
