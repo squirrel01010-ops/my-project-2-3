@@ -1,0 +1,14 @@
+name = "exam-prep"
+account_id = "5c87aa4d5b0a87c700064c03b0afd4e8"
+main = "src/worker.js"
+compatibility_date = "2025-06-01"
+
+# static pages are bundled into the worker as text (see src/worker.js)
+[[rules]]
+type = "Text"
+globs = ["**/*.html", "**/*.css", "**/common.js"]
+fallthrough = true
+
+[[kv_namespaces]]
+binding = "QUIZZES"
+id = "2dd00147c0e4436695c404519e7f0625"

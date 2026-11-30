@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>시험 대비</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+</head>
+<body>
+<main id="view"></main>
+<nav class="nav" id="nav" hidden></nav>
+
+<script type="module">
+import { $, el, NUM, store, renderMath, api, analysisView } from './common.js';
+
+const view = $('#view'), nav = $('#nav');
+let quiz, answers, order, pos;
+
+window.onhashchange = route;
+route();
+
+async function route() {
+  nav.hidden = true;
+  const id = location.hash.slice(1);
+  if (!id) return showList();
+  view.replaceChildren(el('p', { className: 'muted', textContent: '불러오는 중…' }));
+  try {
+    quiz = await api('/api/quizzes/' + encodeURIComponent(id));
+  } catch (e) {
+    return view.replaceChildren(el('p', { className: 'error', textContent: e.message }), el('a', { href: '#', className: 'btn', textContent: '목록으로' }));
+  }
+  answers = store.get('ans:' + quiz.id) || Array(quiz.questions.length).fill(null);
+  order = quiz.questions.map((_, i) => i);
+  pos = 0;
+  showQuestion();
+}
+
+async function showList() {
+  view.replaceChildren(el('h1', { textContent: '시험 대비 예상문제' }), el('p', { className: 'muted', textContent: '불러오는 중…' }));
+  try {
+    const list = await api('/api/quizzes');
+    view.lastChild.replaceWith(el('div', { className: 'card' }, ...(list.length ? list.map((q) => {
+      const ans = store.get('ans:' + q.id);
+      const done = ans ? ans.filter((a) => a != null).length : 0;
+      return el('a', { className: 'list-item', href: '#' + q.id },
+        el('div', {}, el('div', { textContent: q.title }), el('div', { className: 'muted', textContent: `${q.subject} · ${q.count}문제` })),
+        el('span', { className: 'muted', textContent: done ? `${done}/${q.count} 풀이` : '시작 →' }));
+    }) : [el('p', { className: 'muted', textContent: '아직 올라온 시험이 없어요.' })])));
+  } catch (e) {
+    view.lastChild.replaceWith(el('p', { className: 'error', textContent: e.message }));
+  }
+}
+
+function showQuestion() {
+  const i = order[pos], q = quiz.questions[i];
+  view.replaceChildren(
+    el('div', { className: 'row' }, el('a', { href: '#', textContent: '← 목록' }), el('span', { className: 'grow' }), el('span', { className: 'muted', textContent: quiz.title })),
+    pos === 0 && order.length === quiz.questions.length ? el('div', { className: 'card' }, analysisView(quiz.analysis)) : null,
+    el('div', { className: 'dots' }, ...order.map((qi, p) => el('button', {
+      className: (answers[qi] != null ? 'answered' : '') + (p === pos ? ' current' : ''),
+      textContent: qi + 1, onclick: () => { pos = p; showQuestion(); },
+    }))),
+    renderMath(el('div', { className: 'card' },
+      el('b', { textContent: `${i + 1}번` }),
+      q.figure ? el('img', { className: 'q-fig', src: q.figure, alt: '<자료>' }) : null,
+      el('div', { className: 'q-text', textContent: q.question }),
+      ...q.choices.map((c, j) => el('button', {
+        className: 'choice' + (answers[i] === j + 1 ? ' selected' : ''),
+        textContent: `${NUM[j]} ${c}`,
+        onclick: () => {
+          answers[i] = j + 1;
+          store.set('ans:' + quiz.id, answers);
+          if (pos < order.length - 1) pos++;
+          showQuestion();
+        },
+      })))),
+  );
+  const last = pos === order.length - 1;
+  nav.replaceChildren(el('div', { className: 'row' },
+    el('button', { className: 'ghost', textContent: '이전', disabled: pos === 0, onclick: () => { pos--; showQuestion(); } }),
+    el('span', { className: 'grow' }),
+    last ? null : el('button', { className: 'ghost', textContent: '다음', onclick: () => { pos++; showQuestion(); } }),
+    el('button', { textContent: '채점하기', onclick: grade })));
+  nav.hidden = false;
+  scrollTo(0, 0);
+}
+
+function grade() {
+  const left = order.filter((i) => answers[i] == null).length;
+  if (left && !confirm(`안 푼 문제가 ${left}개 있어요. 채점할까요?`)) return;
+  nav.hidden = true;
+  const wrong = order.filter((i) => answers[i] !== quiz.questions[i].answer);
+  const score = order.length - wrong.length;
+  view.replaceChildren(
+    el('div', { className: 'card' },
+      el('div', { className: 'score', textContent: `${score} / ${order.length}` }),
+      el('p', { className: 'muted', textContent: `${Math.round((score / order.length) * 100)}점 (100점 환산)` }),
+      el('div', { className: 'row' },
+        wrong.length ? el('button', { textContent: `틀린 ${wrong.length}문제 다시 풀기`, onclick: () => {
+          wrong.forEach((i) => (answers[i] = null));
+          store.set('ans:' + quiz.id, answers);
+          order = wrong; pos = 0; showQuestion();
+        } }) : null,
+        el('button', { className: 'ghost', textContent: '처음부터 다시', onclick: () => {
+          answers.fill(null);
+          store.set('ans:' + quiz.id, answers);
+          order = quiz.questions.map((_, i) => i); pos = 0; showQuestion();
+        } }),
+        el('a', { className: 'btn', href: '#', textContent: '목록' }))),
+    ...order.map((i) => {
+      const q = quiz.questions[i], ok = answers[i] === q.answer;
+      return renderMath(el('div', { className: 'card' },
+        el('div', { className: 'row' }, el('b', { textContent: `${i + 1}번` }), el('span', { className: 'tag ' + (ok ? 'ok' : 'bad'), textContent: ok ? '정답' : answers[i] ? '오답' : '안 풂' })),
+        q.figure ? el('img', { className: 'q-fig', src: q.figure, alt: '<자료>' }) : null,
+        el('div', { className: 'q-text', textContent: q.question }),
+        ...q.choices.map((c, j) => el('div', {
+          className: 'choice' + (j + 1 === q.answer ? ' correct' : j + 1 === answers[i] ? ' wrong' : ''),
+          textContent: `${NUM[j]} ${c}`,
+        })),
+        el('div', { className: 'explain', textContent: `해설: ${q.explanation}${q.basis ? `\n근거: ${q.basis}` : ''}` })));
+    }),
+  );
+  scrollTo(0, 0);
+}
+</script>
+</body>
+</html>
