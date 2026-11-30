@@ -1,100 +1,17 @@
-<!doctype html>
-<html lang="ko">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>시험 대비 관리자</title>
-<link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
-<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
-<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
-</head>
-<body>
-<main>
-  <h1>시험 대비 · 관리자</h1>
-
-  <section class="card" id="login">
-    <h2>설정</h2>
-    <label for="pw">관리자 비밀번호</label>
-    <input type="password" id="pw" autocomplete="current-password">
-    <label for="key">Gemini API 키</label>
-    <input type="password" id="key" autocomplete="off" placeholder="AIza...">
-    <p class="muted">키는 이 기기 브라우저에만 저장되고, 사진 분석을 위해 Google로만 전송돼요.</p>
-    <button id="loginBtn">확인</button>
-    <p class="error" id="loginErr"></p>
-  </section>
-
-  <div id="app" hidden>
-    <section class="card">
-      <h2>1. 시험 정보</h2>
-      <label for="title">제목</label>
-      <input type="text" id="title" placeholder="예: 2학기 기말 · 통합과학">
-      <div class="row">
-        <div class="grow"><label for="subject">과목</label><input type="text" id="subject" placeholder="예: 통합과학"></div>
-        <div class="grow"><label for="grade">학년</label>
-          <select id="grade"><option>고1</option><option>고2</option><option>고3</option></select></div>
-      </div>
-      <label for="scope">시험 범위 (선택)</label>
-      <input type="text" id="scope" placeholder="예: 3단원 ~ 5단원 2절">
-      <label for="model">AI 모델</label>
-      <select id="model"></select>
-    </section>
-
-    <section class="card">
-      <h2>2. 사진 올리기</h2>
-      <label>작년 시험지</label>
-      <input type="file" id="past" accept="image/*" multiple>
-      <div class="thumbs" id="pastThumbs"></div>
-      <label>올해 프린트</label>
-      <input type="file" id="print" accept="image/*" multiple>
-      <div class="thumbs" id="printThumbs"></div>
-      <p class="muted">한 장씩 반듯하게, 그림이 잘 보이게 찍어 주세요.</p>
-      <button id="genBtn">예상문제 25개 만들기</button>
-      <p class="muted" id="genStatus"></p>
-      <p class="error" id="genErr"></p>
-    </section>
-
-    <section class="card" id="preview" hidden>
-      <h2>3. 확인하고 공개하기</h2>
-      <p class="muted">이상한 문제나 잘못 잘린 그림은 빼고 공개하세요.</p>
-      <div id="analysis"></div>
-      <div id="questions"></div>
-      <div class="row"><button id="saveBtn">동생들에게 공개</button><span class="muted" id="saveStatus"></span></div>
-    </section>
-
-    <section class="card">
-      <h2>공개된 시험</h2>
-      <div id="quizList" class="muted">불러오는 중…</div>
-    </section>
-  </div>
-</main>
-
-<script type="module">
 import { $, el, NUM, store, renderMath, api, analysisView } from './common.js';
 
-const GEMINI = 'https://generativelanguage.googleapis.com/v1beta';
 const MAX_SIDE = 2000;            // px; keeps small text readable while staying under Gemini's 20MB inline limit
 const photos = { past: [], print: [] }; // canvases of resized photos
 let draft = null;                  // generated quiz waiting for review
 
 // ---------- login ----------
+const pwHeader = () => ({ 'x-admin-password': store.get('adminPw', '') });
 $('#pw').value = store.get('adminPw', '');
-$('#key').value = store.get('geminiKey', '');
 $('#loginBtn').onclick = async () => {
   $('#loginErr').textContent = '';
   try {
     await api('/api/auth', { headers: { 'x-admin-password': $('#pw').value } });
-    const key = $('#key').value.trim();
-    const res = await fetch(`${GEMINI}/models?pageSize=200`, { headers: { 'x-goog-api-key': key } });
-    const data = await res.json();
-    if (!res.ok) throw new Error('Gemini 키 확인 실패: ' + (data.error?.message || res.status));
-    const models = data.models.filter((m) => m.supportedGenerationMethods?.includes('generateContent') && /gemini/.test(m.name) && !/embed|tts|image|live|audio/.test(m.name));
-    const saved = store.get('model');
-    // prefer the newest "pro" model; the list comes back roughly oldest-first
-    const best = saved && models.some((m) => m.name === saved) ? saved : [...models].reverse().find((m) => /pro/.test(m.name) && !/preview|exp/.test(m.name))?.name || models.at(-1)?.name;
-    $('#model').replaceChildren(...models.map((m) => el('option', { value: m.name, textContent: m.displayName || m.name, selected: m.name === best })));
     store.set('adminPw', $('#pw').value);
-    store.set('geminiKey', key);
     $('#login').hidden = true;
     $('#app').hidden = false;
     loadQuizzes();
@@ -102,8 +19,8 @@ $('#loginBtn').onclick = async () => {
     $('#loginErr').textContent = e.message;
   }
 };
-$('#model').onchange = () => store.set('model', $('#model').value);
-if ($('#pw').value && $('#key').value) $('#loginBtn').click();
+$('#pw').onkeydown = (e) => e.key === 'Enter' && $('#loginBtn').click();
+if ($('#pw').value) $('#loginBtn').click();
 
 // ---------- photos ----------
 async function toCanvas(file) {
@@ -221,15 +138,16 @@ $('#genBtn').onclick = async () => {
 
   $('#genBtn').disabled = true;
   const started = Date.now();
-  const timer = setInterval(() => ($('#genStatus').textContent = `AI가 사진 ${images.length}장을 분석하는 중… ${Math.round((Date.now() - started) / 1000)}초 (보통 1~3분)`), 1000);
+  const timer = setInterval(() => ($('#genStatus').textContent = `AI가 사진 ${images.length}장을 분석하는 중… ${Math.round((Date.now() - started) / 1000)}초 (깊게 생각하는 모델이라 5~10분 걸릴 수 있어요. 화면을 끄지 마세요)`), 1000);
   try {
-    const res = await fetch(`${GEMINI}/${$('#model').value}:generateContent`, {
+    // the server adds the Gemini key, model and reasoning level, and retries when Gemini is busy
+    const res = await fetch('/api/generate', {
       method: 'POST',
-      headers: { 'content-type': 'application/json', 'x-goog-api-key': store.get('geminiKey', '') },
+      headers: { 'content-type': 'application/json', ...pwHeader() },
       body: JSON.stringify({ contents: [{ role: 'user', parts }], generationConfig: { responseMimeType: 'application/json', responseSchema: schema } }),
     });
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.error?.message || `Gemini 오류 (${res.status})`);
+    const data = JSON.parse(await res.text());
+    if (!res.ok || data.error) throw new Error(data.error?.message || data.error || `서버 오류 (${res.status})`);
     const cand = data.candidates?.[0];
     const text = (cand?.content?.parts || []).filter((p) => !p.thought).map((p) => p.text || '').join('');
     if (!text) throw new Error(`AI가 답을 주지 않았어요 (${cand?.finishReason || data.promptFeedback?.blockReason || '알 수 없음'})`);
@@ -277,7 +195,7 @@ $('#saveBtn').onclick = async () => {
   $('#saveBtn').disabled = true;
   $('#saveStatus').textContent = '저장 중…';
   try {
-    await api('/api/quizzes', { method: 'POST', headers: { 'content-type': 'application/json', 'x-admin-password': store.get('adminPw', '') }, body: JSON.stringify(draft) });
+    await api('/api/quizzes', { method: 'POST', headers: { 'content-type': 'application/json', ...pwHeader() }, body: JSON.stringify(draft) });
     $('#saveStatus').textContent = '공개했어요! (목록에 뜨기까지 1분쯤 걸릴 수 있어요)';
     draft = null;
     $('#preview').hidden = true;
@@ -298,12 +216,9 @@ async function loadQuizzes() {
       el('div', {}, el('div', { textContent: q.title }), el('div', { className: 'muted', textContent: `${q.subject} · ${q.count}문제 · ${q.createdAt.slice(0, 10)}` })),
       el('button', { className: 'danger', textContent: '삭제', onclick: async () => {
         if (!confirm(`"${q.title}"을(를) 삭제할까요? 동생들도 더 이상 못 풀어요.`)) return;
-        try { await api('/api/quizzes/' + q.id, { method: 'DELETE', headers: { 'x-admin-password': store.get('adminPw', '') } }); loadQuizzes(); } catch (e) { alert(e.message); }
+        try { await api('/api/quizzes/' + q.id, { method: 'DELETE', headers: { ...pwHeader() } }); loadQuizzes(); } catch (e) { alert(e.message); }
       } }))) : ['아직 없어요']));
   } catch (e) {
     $('#quizList').textContent = e.message;
   }
 }
-</script>
-</body>
-</html>

@@ -1,14 +1,13 @@
 import { validateQuiz } from './validate.js';
 import index from '../public/index.html';
-import admin from '../public/admin.html';
+import admin from '../public/admin.js';
 import css from '../public/style.css';
 import common from '../public/common.js';
 
 const PAGES = {
   '/': [index, 'text/html'],
   '/index.html': [index, 'text/html'],
-  '/admin': [admin, 'text/html'],
-  '/admin.html': [admin, 'text/html'],
+  '/admin.js': [admin, 'text/javascript'],
   '/style.css': [css, 'text/css'],
   '/common.js': [common, 'text/javascript'],
 };
@@ -16,14 +15,59 @@ const PAGES = {
 const json = (data, status = 200) =>
   new Response(JSON.stringify(data), { status, headers: { 'content-type': 'application/json; charset=utf-8' } });
 
+const GEMINI = 'https://generativelanguage.googleapis.com/v1beta';
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+// Tries each key in turn; Gemini often answers 429/503 under load, so wait and go round again.
+async function callGemini(env, body) {
+  const keys = env.GEMINI_KEYS.split(',').map((k) => k.trim()).filter(Boolean);
+  let last = '';
+  for (let attempt = 0; attempt < 9; attempt++) {
+    try {
+      const res = await fetch(`${GEMINI}/models/${env.GEMINI_MODEL}:generateContent`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', 'x-goog-api-key': keys[attempt % keys.length] },
+        body,
+      });
+      const data = await res.json();
+      if (res.ok) return data;
+      last = data.error?.message || `Gemini 오류 (${res.status})`;
+      if (![429, 500, 503].includes(res.status)) break;
+    } catch (e) {
+      last = e.message;
+    }
+    await sleep(attempt % keys.length === keys.length - 1 ? 20000 : 1500);
+  }
+  return { error: { message: 'Gemini가 지금 너무 바빠요. 잠시 후 다시 해 주세요. (' + last + ')' } };
+}
+
 const isAdmin = (req, env) => !!env.ADMIN_PASSWORD && req.headers.get('x-admin-password') === env.ADMIN_PASSWORD;
 
 export default {
-  async fetch(req, env) {
+  async fetch(req, env, ctx) {
     const { pathname } = new URL(req.url);
+    if (pathname === '/admin') return Response.redirect(new URL('/#admin', req.url), 302);
     const page = PAGES[pathname];
     if (page) return new Response(page[0], { headers: { 'content-type': page[1] + '; charset=utf-8' } });
     if (pathname === '/api/auth') return isAdmin(req, env) ? json({ ok: true }) : json({ error: '비밀번호가 틀렸어요' }, 401);
+
+    if (pathname === '/api/generate' && req.method === 'POST') {
+      if (!isAdmin(req, env)) return json({ error: '관리자 비밀번호가 필요해요' }, 401);
+      const body = await req.json();
+      body.generationConfig = { ...body.generationConfig, thinkingConfig: { thinkingLevel: env.THINKING_LEVEL } };
+      // Deep thinking can take minutes; stream a space every 15s so no proxy drops the idle connection.
+      // Leading spaces are valid JSON whitespace, so the page just JSON.parses the whole text.
+      const { readable, writable } = new TransformStream();
+      const w = writable.getWriter();
+      const enc = new TextEncoder();
+      const ping = setInterval(() => w.write(enc.encode(' ')).catch(() => {}), 15000);
+      ctx.waitUntil(callGemini(env, JSON.stringify(body)).then(async (result) => {
+        clearInterval(ping);
+        await w.write(enc.encode(JSON.stringify(result)));
+        await w.close();
+      }).catch(() => {}));
+      return new Response(readable, { headers: { 'content-type': 'application/json; charset=utf-8' } });
+    }
 
     const m = pathname.match(/^\/api\/quizzes(?:\/([0-9a-f-]{36}))?$/);
     if (!m) return json({ error: 'not found' }, 404);

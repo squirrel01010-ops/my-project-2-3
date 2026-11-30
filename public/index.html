@@ -11,6 +11,59 @@
 </head>
 <body>
 <main id="view"></main>
+<main id="admin" hidden>
+  <div class="row"><a href="#">← 문제 풀기 화면</a></div>
+  <h1>관리자</h1>
+
+  <section class="card" id="login">
+    <label for="pw">관리자 비밀번호</label>
+    <input type="password" id="pw" inputmode="numeric" autocomplete="current-password">
+    <p><button id="loginBtn">들어가기</button></p>
+    <p class="error" id="loginErr"></p>
+  </section>
+
+  <div id="app" hidden>
+    <section class="card">
+      <h2>1. 시험 정보</h2>
+      <label for="title">제목</label>
+      <input type="text" id="title" placeholder="예: 2학기 기말 · 통합과학">
+      <div class="row">
+        <div class="grow"><label for="subject">과목</label><input type="text" id="subject" placeholder="예: 통합과학"></div>
+        <div class="grow"><label for="grade">학년</label>
+          <select id="grade"><option>고1</option><option>고2</option><option>고3</option></select></div>
+      </div>
+      <label for="scope">시험 범위 (선택)</label>
+      <input type="text" id="scope" placeholder="예: 3단원 ~ 5단원 2절">
+    </section>
+
+    <section class="card">
+      <h2>2. 사진 올리기</h2>
+      <label>작년 시험지</label>
+      <input type="file" id="past" accept="image/*" multiple>
+      <div class="thumbs" id="pastThumbs"></div>
+      <label>올해 프린트</label>
+      <input type="file" id="print" accept="image/*" multiple>
+      <div class="thumbs" id="printThumbs"></div>
+      <p class="muted">한 장씩 반듯하게, 그림이 잘 보이게 찍어 주세요.</p>
+      <button id="genBtn">예상문제 25개 만들기</button>
+      <p class="muted" id="genStatus"></p>
+      <p class="error" id="genErr"></p>
+    </section>
+
+    <section class="card" id="preview" hidden>
+      <h2>3. 확인하고 공개하기</h2>
+      <p class="muted">이상한 문제나 잘못 잘린 그림은 빼고 공개하세요.</p>
+      <div id="analysis"></div>
+      <div id="questions"></div>
+      <div class="row"><button id="saveBtn">동생들에게 공개</button><span class="muted" id="saveStatus"></span></div>
+    </section>
+
+    <section class="card">
+      <h2>공개된 시험</h2>
+      <div id="quizList" class="muted">불러오는 중…</div>
+    </section>
+  </div>
+</main>
 <nav class="nav" id="nav" hidden></nav>
 
 <script type="module">
@@ -25,6 +78,10 @@ route();
 async function route() {
   nav.hidden = true;
   const id = location.hash.slice(1);
+  const adminMode = id === 'admin';
+  $('#admin').hidden = !adminMode;
+  view.hidden = adminMode;
+  if (adminMode) return import('./admin.js');
   if (!id) return showList();
   view.replaceChildren(el('p', { className: 'muted', textContent: '불러오는 중…' }));
   try {
@@ -42,13 +99,14 @@ async function showList() {
   view.replaceChildren(el('h1', { textContent: '시험 대비 예상문제' }), el('p', { className: 'muted', textContent: '불러오는 중…' }));
   try {
     const list = await api('/api/quizzes');
-    view.lastChild.replaceWith(el('div', { className: 'card' }, ...(list.length ? list.map((q) => {
+    view.lastChild.replaceWith(el('div', {}, el('div', { className: 'card' }, ...(list.length ? list.map((q) => {
       const ans = store.get('ans:' + q.id);
       const done = ans ? ans.filter((a) => a != null).length : 0;
       return el('a', { className: 'list-item', href: '#' + q.id },
         el('div', {}, el('div', { textContent: q.title }), el('div', { className: 'muted', textContent: `${q.subject} · ${q.count}문제` })),
         el('span', { className: 'muted', textContent: done ? `${done}/${q.count} 풀이` : '시작 →' }));
-    }) : [el('p', { className: 'muted', textContent: '아직 올라온 시험이 없어요.' })])));
+    }) : [el('p', { className: 'muted', textContent: '아직 올라온 시험이 없어요.' })])),
+      el('p', { className: 'muted' }, el('a', { href: '#admin', textContent: '관리자' })));
   } catch (e) {
     view.lastChild.replaceWith(el('p', { className: 'error', textContent: e.message }));
   }
