@@ -22,7 +22,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 async function callGemini(env, body) {
   const keys = env.GEMINI_KEYS.split(',').map((k) => k.trim()).filter(Boolean);
   let last = '';
-  for (let attempt = 0; attempt < 9; attempt++) {
+  for (let attempt = 0; attempt < 30; attempt++) {
     try {
       const res = await fetch(`${GEMINI}/models/${env.GEMINI_MODEL}:generateContent`, {
         method: 'POST',
@@ -36,7 +36,7 @@ async function callGemini(env, body) {
     } catch (e) {
       last = e.message;
     }
-    await sleep(attempt % keys.length === keys.length - 1 ? 20000 : 1500);
+    await sleep(attempt % keys.length === keys.length - 1 ? 30000 : 1500);
   }
   return { error: { message: 'Gemini가 지금 너무 바빠요. 잠시 후 다시 해 주세요. (' + last + ')' } };
 }
