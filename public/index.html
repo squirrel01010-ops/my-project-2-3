@@ -106,7 +106,7 @@ async function showList() {
         el('div', {}, el('div', { textContent: q.title }), el('div', { className: 'muted', textContent: `${q.subject} · ${q.count}문제` })),
         el('span', { className: 'muted', textContent: done ? `${done}/${q.count} 풀이` : '시작 →' }));
     }) : [el('p', { className: 'muted', textContent: '아직 올라온 시험이 없어요.' })])),
-      el('p', { className: 'muted' }, el('a', { href: '#admin', textContent: '관리자' })));
+      el('p', { className: 'muted' }, el('a', { href: '#admin', textContent: '관리자' }))));
   } catch (e) {
     view.lastChild.replaceWith(el('p', { className: 'error', textContent: e.message }));
   }
