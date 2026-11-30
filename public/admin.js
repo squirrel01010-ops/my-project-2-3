@@ -150,7 +150,9 @@ $('#genBtn').onclick = async () => {
       headers: { 'content-type': 'application/json', ...pwHeader() },
       body: JSON.stringify({ contents: [{ role: 'user', parts }], generationConfig: { responseMimeType: 'application/json', responseSchema: schema } }),
     });
-    const data = JSON.parse(await res.text());
+    const raw = await res.text();
+    let data;
+    try { data = JSON.parse(raw); } catch { throw new Error(`서버 연결이 끊겼어요 (${raw.trim().slice(0, 40) || res.status}). 사진 수를 줄이거나 잠시 후 다시 해 주세요.`); }
     if (!res.ok || data.error) throw new Error(data.error?.message || data.error || `서버 오류 (${res.status})`);
     const cand = data.candidates?.[0];
     const text = (cand?.content?.parts || []).filter((p) => !p.thought).map((p) => p.text || '').join('');

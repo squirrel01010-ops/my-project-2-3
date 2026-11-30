@@ -66,7 +66,8 @@ export default {
         await w.write(enc.encode(JSON.stringify(result)));
         await w.close();
       }).catch(() => {}));
-      return new Response(readable, { headers: { 'content-type': 'application/json; charset=utf-8' } });
+      // event-stream so Cloudflare neither compresses nor buffers the keepalive spaces (otherwise it times out with 524 after 100s)
+      return new Response(readable, { headers: { 'content-type': 'text/event-stream; charset=utf-8', 'cache-control': 'no-cache, no-transform' } });
     }
 
     const m = pathname.match(/^\/api\/quizzes(?:\/([0-9a-f-]{36}))?$/);

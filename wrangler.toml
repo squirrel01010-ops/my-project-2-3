@@ -15,4 +15,4 @@ id = "2dd00147c0e4436695c404519e7f0625"
 
 [vars]
 GEMINI_MODEL = "gemini-4-hydrogen"
-THINKING_LEVEL = "xhigh"
+THINKING_LEVEL = "high"
