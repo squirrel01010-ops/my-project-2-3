@@ -119,7 +119,7 @@ function showQuestion() {
   const i = order[pos], q = quiz.questions[i];
   view.replaceChildren(
     el('div', { className: 'row' }, el('a', { href: '#', textContent: '← 목록' }), el('span', { className: 'grow' }), el('span', { className: 'muted', textContent: quiz.title })),
-    pos === 0 && order.length === quiz.questions.length ? el('div', { className: 'card' }, analysisView(quiz.analysis)) : null,
+    pos === 0 && order.length === quiz.questions.length ? el('div', { className: 'card' }, analysisView(quiz.analysis)) : '',
     el('div', { className: 'dots' }, ...order.map((qi, p) => el('button', {
       className: (answers[qi] != null ? 'answered' : '') + (p === pos ? ' current' : ''),
       textContent: qi + 1, onclick: () => { pos = p; showQuestion(); },
