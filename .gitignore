@@ -14,3 +14,4 @@ DerivedData/
 *.log
 .dev.vars
 .wrangler/
+scripts/out/
