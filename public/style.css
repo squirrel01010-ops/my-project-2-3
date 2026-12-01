@@ -60,3 +60,6 @@ details.card > summary { font-size: 1.05rem; }
 .tl em { font-style: normal; font-weight: 700; }
 .tl u { text-decoration: none; background: var(--sel); border-radius: 4px; padding: 0 3px; }
 .trap { margin: 12px 0 0; padding: 10px 12px; border-radius: 10px; background: var(--bad-bg); color: var(--text); font-size: .92rem; }
+.weak-row { display: grid; grid-template-columns: minmax(0, 9em) minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 6px 0; cursor: pointer; font-size: .92rem; }
+.weak-bar { height: 10px; border-radius: 99px; background: var(--line); overflow: hidden; }
+.weak-bar i { display: block; height: 100%; background: var(--bad); }
