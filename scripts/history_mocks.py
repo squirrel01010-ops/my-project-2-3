@@ -40,12 +40,12 @@ EV = [
  ('195207', '부산 정치 파동 속에서 대통령 직선제의 발췌 개헌안이 통과되었다', '이승만 정부'),
  ('195307', '북한·중국·미국(유엔군)이 정전 협정을 체결하였다', '이승만 정부'),
  ('195411', '사사오입 개헌으로 초대 대통령의 중임 제한이 없어졌다', '이승만 정부'),
- ('195605', '3대 대통령 선거에서 이승만이 당선되었다', '이승만 정부'),
+ ('195605', '민주당 후보 신익희가 선거 도중 사망한 3대 대통령 선거가 치러졌다', '이승만 정부'),
  ('195801', '진보당 사건으로 조봉암이 구속되었다', '이승만 정부'),
  ('195812', '야당의 반대 속에 국가 보안법이 개정되었다', '이승만 정부'),
  ('195904', '정부에 비판적인 경향신문이 폐간되었다', '이승만 정부'),
  ('196003', '3·15 부정 선거가 일어났다', '이승만 정부'),
- ('196004', '4·19 혁명으로 이승만이 대통령직에서 물러났다', '이승만 정부'),
+ ('196004', '4·19 혁명으로 대통령이 하야 성명을 발표하였다', '이승만 정부'),
  ('196006', '내각 책임제와 양원제를 중심으로 하는 3차 개헌이 이루어졌다', '허정 과도 정부'),
  ('196008', '장면 내각이 출범하였다', '장면 내각'),
  ('196105', '5·16 군사 정변이 일어났다', None),
@@ -80,21 +80,24 @@ EV = [
  ('198201', '야간 통행금지가 전면 해제되었다', '전두환 정부'),
  ('198502', '총선에서 신한 민주당이 제1야당이 되었다', '전두환 정부'),
  ('198701', '대학생 박종철이 고문으로 사망하였다', '전두환 정부'),
- ('198704', '전두환 정부가 4·13 호헌 조치를 발표하였다', '전두환 정부'),
+ ('198704', '현행 헌법대로 정부를 이양하겠다는 4·13 호헌 조치가 발표되었다', '전두환 정부'),
  ('198705', '천주교 정의 구현 전국 사제단이 고문치사 은폐·조작을 폭로하였다', '전두환 정부'),
  ('19870609', '대학생 이한열이 최루탄에 맞아 쓰러졌다', '전두환 정부'),
- ('19870629', '여당 대표 노태우가 6·29 선언을 발표하였다', '전두환 정부'),
+ ('19870629', '여당 대표가 직선제 개헌을 약속하는 6·29 선언을 발표하였다', '전두환 정부'),
  ('198710', '대통령 5년 단임 직선제의 9차 개헌이 이루어졌다', '전두환 정부'),
+ ('198707', '6월 민주 항쟁 이후 노동자 대투쟁이 일어났다', '전두환 정부'),
  ('198804', '총선 결과 여소야대 국회가 만들어졌다', '노태우 정부'),
  ('198811', '국회에서 5·18 진상 규명 청문회가 열렸다', '노태우 정부'),
  ('199001', '3당 합당으로 민주 자유당이 만들어졌다', '노태우 정부'),
  ('199009', '한국과 소련이 국교를 맺었다', '노태우 정부'),
  ('199109', '남북한이 유엔에 동시 가입하였다', '노태우 정부'),
  ('199112', '남북 기본 합의서가 채택되었다', '노태우 정부'),
+ ('199302', '30여 년 만에 군인 출신이 아닌 대통령이 취임하였다', '김영삼 정부'),
  ('199308', '대통령 긴급 명령으로 금융 실명제가 실시되었다', '김영삼 정부'),
  ('199506', '지방 자치 단체장 선거로 지방 자치제가 전면 실시되었다', '김영삼 정부'),
  ('199508', '옛 조선 총독부 청사 철거가 시작되었다', '김영삼 정부'),
  ('199511', '전국 민주 노동조합 총연맹이 결성되었다', '김영삼 정부'),
+ ('199512', '12·12 군사 반란과 5·18 진압 책임자인 두 전직 대통령이 구속되었다', '김영삼 정부'),
  ('199612', '경제 협력 개발 기구(OECD)에 가입하였다', '김영삼 정부'),
  ('199712', '국제 통화 기금(IMF)과 구제 금융 협약을 체결하였다', '김영삼 정부'),
  ('199811', '금강산 관광이 시작되었다', '김대중 정부'),
@@ -104,6 +107,7 @@ EV = [
  ('200111', '국가 인권 위원회가 설치되었다', '김대중 정부'),
  ('200306', '개성 공단 착공식이 열렸다', '노무현 정부'),
  ('200404', '한·칠레 자유 무역 협정(FTA)이 발효되었다', '노무현 정부'),
+ ('200405', '노동자가 주도적으로 참여하는 진보 정당이 국회에 진출하였다', '노무현 정부'),
  ('200512', '진실·화해를 위한 과거사 정리 위원회가 활동을 시작하였다', '노무현 정부'),
  ('200710', '제2차 남북 정상 회담에서 10·4 남북 정상 선언이 발표되었다', '노무현 정부'),
  ('201003', '천안함 피격 사건이 일어났다', None),
@@ -120,7 +124,7 @@ POL = {
  '박정희 정부': ['베트남 전쟁에 국군을 파병하였다', '철강·화학·조선 등 중화학 공업을 집중 육성하였다', '긴급 조치를 발동하여 민주화 운동을 탄압하였다', '한·일 국교 정상화와 베트남 파병으로 경제 개발 자금을 마련하였다'],
  '전두환 정부': ['중·고등학생의 두발과 교복을 자율화하였다', '대통령 선거인단이 대통령을 간접 선거로 뽑았다', '금강산댐 사건 등으로 안보 위기를 조장하였다', '3저 호황 속에서 경제가 성장하였다'],
  '노태우 정부': ['북방 외교를 추진하여 사회주의 국가와 수교하였다', '한반도 비핵화 공동 선언을 채택하였다'],
- '김영삼 정부': ['군대 안의 사조직인 하나회를 해체하였다', '고위 공직자의 재산을 공개하도록 공직자 윤리법을 고쳤다', '12·12 군사 반란과 5·18 진압 관련자를 처벌하였다', '쌀을 제외한 농산물 시장을 개방하였다'],
+ '김영삼 정부': ['군대 안의 사조직인 하나회를 해체하였다', '고위 공직자의 재산을 공개하도록 공직자 윤리법을 고쳤다', '쌀을 제외한 농산물 시장을 개방하였다'],
  '김대중 정부': ['노사정 위원회를 통해 정리 해고제를 도입하였다', '제주 4·3 사건 특별법을 제정하였다', '대북 화해 협력 정책(햇볕 정책)을 추진하였다'],
  '노무현 정부': ['지방 혁신 도시 건설을 추진하였다', '국가 정보원과 검찰 등 권력 기관의 독립성을 강화하였다', '친일 반민족 행위 진상 규명 위원회를 조직하였다'],
  '문재인 정부': [],
@@ -208,14 +212,157 @@ def place(rng, correct, wrongs, target):
 
 def pick_window(rng, n, years, pool):
     for _ in range(2000):
-        c = rng.choice(pool)
+        c = rng.choices(pool, weights=[1 / (1 + EV_USE[e[1]]) ** 2 for e in pool])[0]
         near = [e for e in pool if abs(int(e[0][:4]) - int(c[0][:4])) <= years]
         if len(near) < n:
             continue
         s = rng.sample(near, n)
         if ok_set([e[0] for e in s]):
+            for e in s: EV_USE[e[1]] += 1
             return s
     raise RuntimeError('no window')
+
+import re
+GENERIC = {'선언', '헌법', '결정', '조약', '운동', '혁명', '사건', '실시', '성명', '정변', '회의', '발언', '각서', '조치', '민주', '남북',
+           '공동', '정상', '원칙', '정부', '대통령', '국회', '하였다', '되었다', '이루어졌다', '발표', '발표하였다', '체결', '시작', '일어났다', '대한', '있는'}
+
+def toks(x):
+    return {w for w in re.findall(r'[가-힣A-Za-z0-9·]{2,}', x) if w not in GENERIC}
+
+def leaks(answer, stem):
+    """True when a distinctive word of the answer already shows up in the question."""
+    return any(w in stem for w in toks(answer))
+
+def person_of(g):
+    return g.split()[0] if g.endswith('정부') else '\0'
+
+def fair_facts(g):  # facts of g that do not name g's own president
+    return [f for f in gov_facts(g) if person_of(g) not in f]
+
+def cname(n):  # 개헌 name without nickname/year, so the name does not give the content away
+    return re.sub(r'\(.*\)', '', n).strip()
+
+# other wordings of the same fact, so repeated facts do not look repeated
+ALT = {
+ '모스크바 3국 외상 회의에서 미·소 공동 위원회 설치가 결정되었다': ['미·영·소 외상이 모여 최대 5년의 신탁 통치를 결정하였다', '신탁 통치 결정이 알려지면서 우익의 반탁 운동이 시작되었다'],
+ '제1차 미·소 공동 위원회가 무기 휴회되었다': ['임시 정부 참여 단체 문제로 미·소가 대립하여 공동 위원회가 멈추었다'],
+ '이승만이 정읍에서 남한만의 단독 정부 수립을 주장하였다': ['"남방만이라도 임시 정부를 조직하자"는 발언이 나왔다'],
+ '여운형·김규식 등이 좌우 합작 위원회를 결성하였다': ['중도 세력이 좌우 합작 운동을 시작하였다', '좌우 합작 7원칙을 내세운 위원회가 만들어졌다'],
+ '유엔 총회가 인구 비례에 따른 남북한 총선거를 결의하였다': ['유엔이 인구 비례 총선거를 통한 정부 수립을 결정하였다'],
+ '유엔 소총회가 선거가 가능한 지역에서만 총선거를 실시하기로 결정하였다': ['소련의 거부로 남한에서만 총선거를 치르는 방안이 결정되었다'],
+ '김구·김규식이 평양에서 남북 협상을 벌였다': ['단독 선거 반대와 미·소 양군 철수를 요구하는 남북 지도자 회의가 열렸다'],
+ '5·10 총선거로 제헌 국회가 구성되었다': ['우리 역사상 최초의 보통 선거로 국회 의원이 뽑혔다', '임기 2년의 제헌 국회 의원 선거가 치러졌다'],
+ '반민족 행위 처벌법이 제정되었다': ['친일 반민족 행위자를 처벌하는 특별법이 만들어졌다'],
+ '경찰이 반민족 행위 특별 조사 위원회 사무실을 습격하였다': ['국회 프락치 사건과 경찰의 습격으로 반민특위 활동이 위축되었다'],
+ '국가 보안법이 제정되었다': ['좌익 세력을 처벌하기 위한 국가 보안법이 처음 만들어졌다'],
+ '국군과 유엔군이 인천 상륙 작전을 전개하였다': ['국군과 유엔군이 서울을 되찾고 압록강 쪽으로 북진하기 시작하였다'],
+ '중국군이 6·25 전쟁에 참전하였다': ['압록강까지 올라간 국군과 유엔군이 중국군에 밀려 후퇴하기 시작하였다'],
+ '1·4 후퇴로 서울이 다시 함락되었다': ['흥남 철수에 이어 서울을 다시 빼앗겼다'],
+ '6·25 전쟁의 정전 회담이 시작되었다': ['군사 분계선과 포로 송환 문제를 놓고 정전 협상이 시작되었다'],
+ '부산 정치 파동 속에서 대통령 직선제의 발췌 개헌안이 통과되었다': ['임시 수도 부산에서 계엄 속에 기립 표결로 직선제 개헌안이 통과되었다'],
+ '사사오입 개헌으로 초대 대통령의 중임 제한이 없어졌다': ['정족수에 한 표 모자란 개헌안이 반올림 논리로 통과되었다'],
+ '진보당 사건으로 조봉암이 구속되었다': ['평화 통일을 주장한 진보 정당의 지도자가 간첩 혐의로 구속되었다'],
+ '야당의 반대 속에 국가 보안법이 개정되었다': ['여당이 단독으로 국가 보안법 개정안을 처리한 보안법 파동이 일어났다'],
+ '3·15 부정 선거가 일어났다': ['3인조·5인조 공개 투표 등 조직적인 부정 선거가 치러졌다'],
+ '내각 책임제와 양원제를 중심으로 하는 3차 개헌이 이루어졌다': ['허정 과도 정부 아래 의원 내각제 헌법이 마련되었다'],
+ '5·16 군사 정변이 일어났다': ['군인들이 "반공을 국시의 제일의로" 삼겠다는 공약을 내걸고 정권을 장악하였다'],
+ '대통령 중심제와 단원제 국회를 골자로 한 5차 개헌이 이루어졌다': ['군정 아래 대통령제·단원제로 헌법이 바뀌었다'],
+ '한·일 회담에 반대하는 6·3 시위가 일어났다': ['학생들이 "굴욕적 한·일 외교 반대"를 외치며 대규모 시위를 벌였다'],
+ '한·일 기본 조약이 체결되었다': ['한국과 일본이 국교를 정상화하였다'],
+ '미국이 브라운 각서를 전달하였다': ['미국이 국군 추가 파병의 대가로 군 현대화와 차관 제공을 약속하였다'],
+ '북한 무장 공비가 청와대를 습격하였다': ['북한 특수 부대가 청와대 근처까지 침투한 사건이 일어났다'],
+ '향토 예비군이 창설되었다': ['북한의 도발에 대비해 예비군 제도가 만들어졌다'],
+ '대통령의 3회 연임을 허용하는 3선 개헌이 확정되었다': ['대통령이 세 번까지 연이어 할 수 있도록 헌법이 바뀌었다'],
+ '새마을 운동이 시작되었다': ['"근면·자조·협동"을 내건 농촌 개발 운동이 시작되었다'],
+ '전태일이 근로 기준법 준수를 외치며 분신하였다': ['평화 시장의 재단사가 "근로 기준법을 준수하라"고 외치며 목숨을 끊었다'],
+ '7·4 남북 공동 성명이 발표되었다': ['남북이 자주·평화·민족 대단결의 통일 원칙에 처음 합의하였다'],
+ '8·3 조치로 기업의 사채가 동결되었다': ['정부가 긴급 명령으로 기업의 채무 상환을 미뤄 주었다'],
+ '비상계엄 아래 국회를 해산하는 10월 유신이 선포되었다': ['대통령이 비상계엄을 선포하고 국회를 해산한 뒤 새 헌법을 마련하였다'],
+ '개헌 청원 100만 인 서명 운동이 시작되었다': ['장준하·백기완 등이 유신 헌법 개정을 요구하는 서명 운동을 벌였다'],
+ '3·1 민주 구국 선언이 발표되었다': ['명동 성당에서 긴급 조치 철폐와 민주 인사 석방을 요구하는 선언이 나왔다'],
+ 'YH 무역 노동자들이 신민당사에서 농성하였다': ['가발 공장 여성 노동자들이 폐업에 항의하며 야당 당사에서 농성하였다'],
+ '부산과 마산에서 부·마 민주 항쟁이 일어났다': ['야당 총재의 국회 의원직 제명에 항의하여 부산과 마산에서 시위가 일어났다'],
+ '신군부가 비상계엄을 제주도를 포함한 전국으로 확대하였다': ['"서울의 봄"의 민주화 요구에 맞서 계엄이 전국으로 확대되었다'],
+ '국가 보위 비상 대책 위원회가 설치되었다': ['입법·사법·행정을 아우르는 초헌법적 기구가 만들어졌다'],
+ '대통령 임기 7년 단임의 8차 개헌이 이루어졌다': ['대통령 선거인단이 7년 임기의 대통령을 뽑도록 헌법이 바뀌었다'],
+ '야간 통행금지가 전면 해제되었다': ['밤 12시 이후의 통행을 막던 제도가 없어졌다'],
+ '총선에서 신한 민주당이 제1야당이 되었다': ['창당한 지 한 달도 안 된 야당이 총선에서 돌풍을 일으켰다'],
+ '대학생 박종철이 고문으로 사망하였다': ['경찰이 "탁 치니 억 하고 죽었다"며 대학생 고문치사를 숨기려 하였다'],
+ '천주교 정의 구현 전국 사제단이 고문치사 은폐·조작을 폭로하였다': ['고문치사 사건이 조작·은폐되었다는 사실이 폭로되었다'],
+ '대학생 이한열이 최루탄에 맞아 쓰러졌다': ['시위 도중 최루탄에 맞은 대학생의 사진이 알려지며 시위가 거세졌다'],
+ '대통령 5년 단임 직선제의 9차 개헌이 이루어졌다': ['여야 합의로 지금의 대통령 직선제 헌법이 마련되었다'],
+ '총선 결과 여소야대 국회가 만들어졌다': ['여당이 국회 과반을 차지하지 못하는 총선 결과가 나왔다'],
+ '3당 합당으로 민주 자유당이 만들어졌다': ['여당과 두 야당이 합쳐 거대 여당이 탄생하였다'],
+ '한국과 소련이 국교를 맺었다': ['북방 외교로 사회주의 대국과 수교하였다'],
+ '남북한이 유엔에 동시 가입하였다': ['남과 북이 같은 날 유엔 회원국이 되었다'],
+ '남북 기본 합의서가 채택되었다': ['남북이 서로의 체제를 인정하고 불가침에 합의하였다'],
+ '대통령 긴급 명령으로 금융 실명제가 실시되었다': ['모든 금융 거래를 본인 이름으로만 하도록 하였다'],
+ '지방 자치 단체장 선거로 지방 자치제가 전면 실시되었다': ['시장·도지사까지 주민이 직접 뽑기 시작하였다'],
+ '경제 협력 개발 기구(OECD)에 가입하였다': ['선진국 중심의 국제 경제 기구에 가입하였다'],
+ '국제 통화 기금(IMF)과 구제 금융 협약을 체결하였다': ['외환 보유고가 바닥나 국제기구에 긴급 자금을 요청하였다'],
+ '첫 남북 정상 회담에서 6·15 남북 공동 선언이 발표되었다': ['남북 정상이 평양에서 처음 만나 공동 선언을 발표하였다'],
+ '국가 인권 위원회가 설치되었다': ['인권 침해를 조사·구제하는 독립 기구가 만들어졌다'],
+ '제2차 남북 정상 회담에서 10·4 남북 정상 선언이 발표되었다': ['두 번째 남북 정상 회담에서 서해 평화 협력 특별 지대 설치에 합의하였다'],
+}
+
+def paraphrase(rng, *texts):
+    """Swap each fact for one of its wordings (same wording everywhere in one question)."""
+    pick = {k: rng.choice([k] + v) for k, v in ALT.items() if any(k in t for t in texts if isinstance(t, str)) or any(k in c for t in texts if isinstance(t, list) for c in t)}
+    def sub(x):
+        if isinstance(x, list):
+            return [sub(i) for i in x]
+        for k in sorted(pick, key=len, reverse=True):
+            x = x.replace(k, pick[k])
+        return x
+    return [sub(t) for t in texts]
+
+# 인물: facts shared by two people make the trap; the right person is the only one matching every bullet
+PERSONS = {
+ '여운형': ['광복 직후 조선 건국 준비 위원회를 이끌었다', '좌우 합작 위원회에 참여하였다', '좌우 합작 운동 중 1947년에 암살되었다'],
+ '김규식': ['좌우 합작 위원회에 참여하였다', '평양에서 열린 남북 협상에 참여하였다', '5·10 총선거에 불참하였다'],
+ '김구': ['평양에서 열린 남북 협상에 참여하였다', '「삼천만 동포에게 읍고함」을 발표하였다', '5·10 총선거에 불참하였다', '정부 수립 이듬해인 1949년에 암살되었다'],
+ '이승만': ['정읍에서 남한 단독 정부 수립을 주장하였다', '발췌 개헌으로 직선제를 도입해 다시 당선되었다', '4·19 혁명으로 대통령직에서 물러났다'],
+ '조봉암': ['3대 대통령 선거에서 진보 세력의 후보로 출마해 많은 표를 얻었다', '평화 통일을 주장하였다', '진보당 사건으로 사형되었다'],
+ '장면': ['3대 정부통령 선거에서 민주당 부통령으로 당선되었다', '4·19 혁명 후 국무총리로 내각을 이끌었다', '5·16 군사 정변으로 물러났다'],
+ '박정희': ['5·16 군사 정변을 주도하였다', '6·3 시위를 억누르고 한·일 협정을 체결하였다', '3선 개헌으로 다시 대통령이 되었다', '10·26 사태로 피살되었다'],
+ '김대중': ['1971년 대통령 선거에 야당 후보로 출마하였다', '1973년 일본에서 납치되었다', '첫 남북 정상 회담을 가졌다', '노벨 평화상을 받았다'],
+ '김영삼': ['YH 무역 사건 이후 국회 의원직에서 제명되었다', '3당 합당에 참여하였다', '금융 실명제를 실시하였다', '하나회를 해체하였다'],
+ '전두환': ['12·12 군사 반란을 주도하였다', '통일 주체 국민회의에서 대통령으로 선출되었다', '4·13 호헌 조치를 발표하였다'],
+ '노태우': ['12·12 군사 반란에 참여하였다', '여당 대표로 6·29 선언을 발표하였다', '북방 외교를 추진하였다', '3당 합당에 참여하였다'],
+ '노무현': ['제2차 남북 정상 회담을 가졌다', '지방 혁신 도시 건설을 추진하였다'],
+ '전태일': ['평화 시장의 재단사로 일하였다', '근로 기준법 준수를 외치며 분신하였다'],
+ '여운형·김규식': [],  # placeholder never used as answer
+}
+PERSONS.pop('여운형·김규식')
+P_YEAR = {'여운형': 1946, '김규식': 1947, '김구': 1948, '이승만': 1952, '조봉암': 1956, '장면': 1960, '박정희': 1970, '전태일': 1970,
+          '김대중': 1985, '전두환': 1983, '노태우': 1988, '김영삼': 1990, '노무현': 2005}  # 오답 인물은 비슷한 시기에서 고름
+
+# 인과 흐름: (앞, 가운데, 뒤, 대략의 연도 — 오답은 가까운 시기의 흐름에서 고름)
+CHAINS = [
+ ('제1차 미·소 공동 위원회가 무기 휴회되었다', '이승만이 정읍에서 남한 단독 정부 수립을 주장하였다', '좌우 합작 위원회가 결성되었다', 1946),
+ ('제2차 미·소 공동 위원회가 결렬되었다', '미국이 한국 문제를 유엔에 넘겼다', '유엔 총회가 남북한 총선거를 결의하였다', 1947),
+ ('유엔 소총회가 선거 가능한 지역의 총선거를 결정하였다', '김구·김규식이 평양에서 남북 협상을 벌였다', '5·10 총선거가 실시되었다', 1948),
+ ('국회 간선으로는 이승만의 재선이 어려워졌다', '부산 정치 파동 속에 발췌 개헌이 통과되었다', '직선제로 이승만이 2대 대통령에 당선되었다', 1952),
+ ('3·15 부정 선거가 일어났다', '4·19 혁명이 일어났다', '허정 과도 정부에서 내각 책임제 개헌이 이루어졌다', 1960),
+ ('김종필-오히라 메모로 한·일 회담이 추진되었다', '학생들이 6·3 시위를 벌였다', '계엄 속에 한·일 협정이 체결되었다', 1964),
+ ('미국이 국군의 베트남 파병을 요청하였다', '미국이 브라운 각서로 군 현대화와 차관을 약속하였다', '베트남 특수로 경제가 성장하였다', 1966),
+ ('닉슨 독트린으로 냉전이 완화되었다', '7·4 남북 공동 성명이 발표되었다', '평화 통일을 명분으로 10월 유신이 선포되었다', 1972),
+ ('YH 무역 노동자들이 신민당사에서 농성하였다', '신민당 총재 김영삼이 국회 의원직에서 제명되었다', '부·마 민주 항쟁이 일어났다', 1979),
+ ('부·마 민주 항쟁이 일어났다', '10·26 사태로 유신 체제가 무너졌다', '12·12 군사 반란이 일어났다', 1979),
+ ('"서울의 봄" 민주화 시위가 이어졌다', '신군부가 비상계엄을 전국으로 확대하였다', '광주에서 5·18 민주화 운동이 일어났다', 1980),
+ ('5·18 민주화 운동을 무력으로 진압하였다', '국가 보위 비상 대책 위원회가 설치되었다', '통일 주체 국민회의에서 전두환이 대통령으로 선출되었다', 1980),
+ ('박종철 고문치사 사건이 일어났다', '4·13 호헌 조치가 발표되었다', '민주 헌법 쟁취 국민운동 본부가 결성되었다', 1987),
+ ('6월 민주 항쟁이 일어났다', '6·29 선언이 발표되었다', '5년 단임 직선제의 9차 개헌이 이루어졌다', 1987),
+ ('9차 개헌으로 직선제가 도입되었다', '야당 후보가 나뉘어 노태우가 대통령에 당선되었다', '총선에서 여소야대 국회가 만들어졌다', 1988),
+ ('기업들이 해외에서 단기 외채를 많이 들여왔다', '외환 위기가 일어났다', '국제 통화 기금(IMF)에 구제 금융을 요청하였다', 1997),
+ ('외환 위기가 일어났다', '노사정 위원회에서 정리 해고제가 도입되었다', '비정규직 노동자가 늘어났다', 1998),
+ ('정부가 저임금 정책으로 노동자의 권리를 제한하였다', '전태일이 근로 기준법 준수를 외치며 분신하였다', '청계 피복 노동조합 등 노동 운동이 활발해졌다', 1970),
+ ('제1차 석유 파동이 일어났다', '기업과 노동자가 중동 건설 시장에 진출하였다', '벌어들인 외화로 위기를 극복하였다', 1973),
+ ('국회 프락치 사건과 경찰의 습격이 일어났다', '반민족 행위 특별 조사 위원회가 해체되었다', '친일파 청산이 좌절되었다', 1949),
+ ('저곡가 정책으로 도시와 농촌의 소득 격차가 커졌다', '농촌 인구가 도시로 몰렸다', '와우 아파트 붕괴, 광주 대단지 사건 같은 도시 문제가 생겼다', 1970),
+]
+
+EV_USE = Counter()  # across all sets: least-used facts are picked first
 
 # government in which each quote was issued (only clear-cut ones)
 QGOV = {'반민족 행위 처벌법': '이승만 정부', '한·일 기본 조약': '박정희 정부', '브라운 각서': '박정희 정부',
@@ -245,7 +392,7 @@ class Gen:
     # 1. 순서 나열 (4 events)
     def order(self, t):
         rng = self.rng
-        evs = pick_window(rng, 4, rng.choice([4, 6, 8]), self.fresh(EV, lambda e: e[1]))
+        evs = pick_window(rng, 4, rng.choice([3, 4, 5]), self.fresh(EV, lambda e: e[1]))
         lab = LAB[:4]
         rng.shuffle(evs)
         by_date = sorted(range(4), key=lambda i: sk(evs[i][0]))
@@ -260,14 +407,14 @@ class Gen:
         rng.shuffle(rest)
         ch = place(rng, correct, near + rest[:1], t)
         for e in evs: self.used.add(e[1])
-        q = '(가)~(라)를 일어난 순서대로 옳게 나열한 것은?\n\n' + '\n'.join(f'{lab[i]} {evs[i][1]}.' for i in range(4))
+        q = rng.choice(['(가)~(라)를 일어난 순서대로 옳게 나열한 것은?', '(가)~(라)를 시기 순으로 바르게 나열한 것은?', '다음 사실들을 먼저 일어난 것부터 차례대로 나열한 것은?']) + '\n\n' + '\n'.join(f'{lab[i]} {evs[i][1]}.' for i in range(4))
         ex = '순서: ' + ' → '.join(f'{lab[i]} {evs[i][1]}({ym(evs[i][0])})' for i in by_date) + '.'
         return q, ch, ex, '작년 21번(순서 나열) 유형'
 
     # 2. n번째로 일어난 사건 (5 events)
     def nth(self, t):
         rng = self.rng
-        evs = pick_window(rng, 5, rng.choice([5, 8, 10]), self.fresh(EV, lambda e: e[1]))
+        evs = pick_window(rng, 5, rng.choice([4, 5, 6]), self.fresh(EV, lambda e: e[1]))
         evs.sort(key=lambda e: sk(e[0]))
         k = rng.choice([2, 3, 4])  # 1-based position asked
         target_ev = evs[k - 1]
@@ -294,10 +441,12 @@ class Gen:
             # keep anchors fairly close so the question is hard
             before = before[-(t + 1) * 4:]
             after = after[:(5 - t) * 4]
-            b = sorted(rng.sample(before, t + 1), key=lambda e: sk(e[0]))
-            a = sorted(rng.sample(after, 5 - t), key=lambda e: sk(e[0]))
+            w = lambda xs: sorted(xs, key=lambda e: EV_USE[e[1]] + rng.random() * 2)
+            b = sorted(w(before)[:t + 1], key=lambda e: sk(e[0]))
+            a = sorted(w(after)[:5 - t], key=lambda e: sk(e[0]))
             an = b + a
             if ok_set([e[0] for e in an]):
+                for e in an: EV_USE[e[1]] += 1
                 return an
         return None
 
@@ -313,7 +462,8 @@ class Gen:
             if an:
                 break
         self.used.add(ev[1])
-        q = f'다음 사실이 있었던 시기를 연표에서 옳게 고른 것은?\n\n"{ev[1]}."\n\n' + self._line(an)
+        stem = rng.choice(['다음 사실이 있었던 시기를 연표에서 옳게 고른 것은?', '다음 일이 일어난 시기로 옳은 것은?', '다음 사실이 들어갈 위치를 연표에서 고른 것은?'])
+        q = f'{stem}\n\n"{ev[1]}."\n\n' + self._line(an)
         ex = f'{ev[1]}({ym(ev[0])}). 따라서 {self._label(an[t][1])}({ym(an[t][0])})와 {self._label(an[t + 1][1])}({ym(an[t + 1][0])}) 사이인 {LAB[t]}이다.'
         return q, LAB[:], ex, '작년 13·15번(연표에서 시기 고르기) 유형'
 
@@ -350,7 +500,7 @@ class Gen:
             g = QGOV[qt[2]]
             idx = GOVS.index(g)
             near = [x for x in MAIN if x != g and abs(GOVS.index(x) - idx) <= 3]
-            ch = place(rng, rng.choice(gov_facts(g)), [rng.choice(gov_facts(rng.choice(near))) for _ in range(12)], t)
+            ch = place(rng, rng.choice([f for f in fair_facts(g) if not leaks(f, qt[1])]), [rng.choice(gov_facts(rng.choice(near))) for _ in range(12)], t)
             stem = rng.choice(['다음 자료가 발표된 정부 시기의 사실로 옳은 것은?', '다음 자료가 나온 시기의 정부에 대한 설명으로 옳은 것은?'])
             ex = f'자료는 {qt[2]}({ym(qt[0])}), {g} 시기다. {qt[3]} 정답 외의 선지는 다른 정부 시기의 일이다.'
             return f'{stem}\n\n{qt[1]}', [c + '.' for c in ch], ex, '작년 19·24번(사료 → 시기의 사실) 유형'
@@ -368,8 +518,8 @@ class Gen:
                 ex = f'자료는 {qt[2]}({ym(qt[0])})이다. 정답 "{ans[1]}"은 {ym(ans[0])}의 일이고, 나머지는 모두 자료 {"이전" if mode == "after" else "이후"}의 일이다.'
                 return f'{stem}\n\n{qt[1]}', ch, ex, '작년 13번(사료 + 시기) 유형'
             self.used.discard(qt[2]); QUOTE_USE[qt[2]] -= 1
-        qt = self.pick_quote()
-        others = sorted([x for x in QT if x is not qt], key=lambda x: abs(sk(x[0]) - sk(qt[0])))[:7]
+        qt = self.pick_quote(lambda x: not leaks(x[2], x[1]))
+        others = sorted([x for x in QT if x is not qt and not leaks(x[2], qt[1])], key=lambda x: abs(sk(x[0]) - sk(qt[0])))[:7]
         ch = place(rng, qt[2], [x[2] for x in others], t)
         stem = rng.choice(['다음 자료와 가장 관련 깊은 것은?', '다음 자료에 해당하는 것으로 옳은 것은?', '다음 자료가 가리키는 문서·사건은?'])
         return f'{stem}\n\n{qt[1]}', ch, f'{qt[2]}({ym(qt[0])})이다. {qt[3]}', '작년 4·11·24번(사료 읽고 찾기) 유형'
@@ -385,7 +535,7 @@ class Gen:
                 fact = rng.choice(gov_facts(other))
                 rows.append((g, fact, other))
             else:
-                rows.append((g, rng.choice(gov_facts(g)), g))
+                rows.append((g, rng.choice(fair_facts(g)), g))
         ch = [f'{g} – {f}' for g, f, _ in rows]
         bad = rows[t]
         return (rng.choice(['정부와 그 시기의 사실을 잘못 연결한 것은?', '정부와 그 시기에 있었던 일의 연결이 옳지 않은 것은?', '각 정부 시기의 사실로 옳지 않은 것은?']), ch,
@@ -394,8 +544,8 @@ class Gen:
     # 5. ㄱㄴㄷ: 같은 정부 시기의 사실
     def bogi(self, t):
         rng = self.rng
-        g = rng.choice([x for x in MAIN if len(gov_facts(x)) >= 6])
-        facts = gov_facts(g)
+        g = rng.choice([x for x in MAIN if len(fair_facts(x)) >= 6])
+        facts = fair_facts(g)
         rng.shuffle(facts)
         clue = facts[0]
         ntrue = rng.choice([2, 3])
@@ -414,7 +564,9 @@ class Gen:
         combos = [', '.join(c) for r in (2, 3) for c in itertools.combinations(BK, r)]
         ch = place(rng, correct, [c for c in combos if c != correct], t)
         self.used.add(clue)
-        q = (f'다음 사실이 있었던 정부 시기의 사실로 옳은 것만을 <보기>에서 있는 대로 고른 것은?\n\n"{clue}."\n\n<보기>\n'
+        stem = rng.choice(['다음 사실이 있었던 정부 시기의 사실로 옳은 것만을 <보기>에서 있는 대로 고른 것은?', '다음과 같은 일이 있었던 정부에 대한 설명으로 옳은 것만을 <보기>에서 고른 것은?', '밑줄 친 \'이 정부\' 시기에 있었던 일로 옳은 것만을 <보기>에서 있는 대로 고른 것은?'])
+        clue_txt = f'이 정부 시기에 {clue}.' if '이 정부' in stem else f'"{clue}."'
+        q = (f'{stem}\n\n{clue_txt}\n\n<보기>\n'
              + '\n'.join(f'{BK[i]}. {stmts[i]}.' for i in range(4)))
         ex = f'자료는 {g} 시기다. ' + ' / '.join(f'{BK[i]}: {FACT_GOV[stmts[i]]}' + (f'({ym(DATE_OF[stmts[i]])})' if stmts[i] in DATE_OF else '') for i in range(4))
         return q, ch, ex, '작년 9·11·14·17번(<보기> 고르기) 유형'
@@ -423,11 +575,11 @@ class Gen:
     def which_gov(self, t):
         rng = self.rng
         g = rng.choice(MAIN)
-        facts = rng.sample(gov_facts(g), 3)
+        facts = rng.sample(fair_facts(g), 3)
         idx = GOVS.index(g)
         near = sorted([x for x in GOVS if x != g and x != '미군정기'], key=lambda x: abs(GOVS.index(x) - idx))
         ch = place(rng, g, near[:6], t)
-        q = '다음 사실이 모두 있었던 정부는?\n\n' + '\n'.join(f'• {f}.' for f in facts)
+        q = rng.choice(['다음 사실이 모두 있었던 정부는?', '다음 일들이 있었던 시기의 정부로 옳은 것은?', '다음 정책을 추진한 정부는?']) + '\n\n' + '\n'.join(f'• {f}.' for f in facts)
         return q, ch, f'모두 {g} 시기의 사실이다.', '작년 19·23번(정부 찾기) 유형'
 
     # 7. 개헌
@@ -436,12 +588,12 @@ class Gen:
         mode = rng.choice(['name', 'content', 'order', 'mismatch'])
         if mode == 'name':
             name, content = rng.choice(CONS)
-            ch = place(rng, name, [c[0] for c in CONS if c[0] != name], t)
+            ch = place(rng, cname(name), [cname(c[0]) for c in CONS if c[0] != name], t)
             return (f'다음 내용의 헌법(개헌)으로 옳은 것은?\n\n"{content}."', ch, f'{name}: {content}.', '작년 7·22번(개헌 구분) 유형')
         if mode == 'content':
             name, content = rng.choice(CONS)
             ch = place(rng, content + '.', [c[1] + '.' for c in CONS if c[0] != name], t)
-            return (f'다음 개헌의 내용으로 옳은 것은?\n\n[{name}]', ch, f'{name}: {content}.', '작년 7·22번(개헌 구분) 유형')
+            return (f'다음 개헌의 내용으로 옳은 것은?\n\n[{cname(name)}]', ch, f'{name}: {content}.', '작년 7·22번(개헌 구분) 유형')
         if mode == 'order':
             rows = rng.sample(CONS, 4)
             lab = LAB[:4]
@@ -456,17 +608,55 @@ class Gen:
         for i, (n, c) in enumerate(rows):
             if i == t:
                 wrong_c = rng.choice([x[1] for x in CONS if x[0] != n])
-                ch.append(f'{n} – {wrong_c}')
+                ch.append(f'{cname(n)} – {wrong_c}')
                 bad = (n, c, wrong_c)
             else:
-                ch.append(f'{n} – {c}')
+                ch.append(f'{cname(n)} – {c}')
         return (rng.choice(['개헌과 그 내용을 잘못 연결한 것은?', '헌법 개정과 주요 내용의 연결이 옳지 않은 것은?']), ch, f'{bad[0]}는 "{bad[1]}"이다. "{bad[2]}"는 다른 개헌의 내용이다.', '작년 7·22번(개헌 구분) 유형')
+
+    # 12. 인물
+    def person(self, t):
+        rng = self.rng
+        for _ in range(500):
+            who = rng.choice([p for p in PERSONS if p not in self.used and len(PERSONS[p]) >= 2])
+            bullets = rng.sample(PERSONS[who], 2)
+            # wrong choices may match one bullet (the trap) but never both
+            others = [p for p in PERSONS if p != who and not all(b in PERSONS[p] for b in bullets)]
+            traps = [p for p in others if any(b in PERSONS[p] for b in bullets)]
+            if len(others) >= 4:
+                break
+        self.used.add(who)
+        rest = sorted([p for p in others if p not in traps], key=lambda p: abs(P_YEAR[p] - P_YEAR[who]))
+        ch = place(rng, who, traps[:2] + rest[:4 - min(2, len(traps))], t)
+        stem = rng.choice(['다음 설명에 해당하는 인물로 옳은 것은?', '다음 학생들이 공통으로 설명하는 인물은?', '(가) 인물로 옳은 것은?'])
+        if stem.startswith('다음 학생'):
+            body = f'갑: {bullets[0]}.\n을: {bullets[1]}.'
+        elif stem.startswith('(가)'):
+            body = f'(가) 은/는 {bullets[0]}. 또한 {bullets[1]}.'
+        else:
+            body = '\n'.join(f'• {b}.' for b in bullets)
+        ex = f'{who}: {" / ".join(PERSONS[who])}.' + (f' 함정: {", ".join(p for p in traps[:2] if p in ch)}은(는) 설명 하나만 맞는다.' if any(p in ch for p in traps[:2]) else '')
+        return f'{stem}\n\n{body}', ch, ex, '작년 1·23번(인물·단체 찾기) 유형'
+
+    # 13. 인과 흐름
+    def chain(self, t):
+        rng = self.rng
+        c = rng.choice([c for c in CHAINS if c[1] not in self.used])
+        self.used.add(c[1])
+        pos = rng.choice([1, 1, 2])  # usually the middle, sometimes the result
+        near = sorted([x for x in CHAINS if x is not c and x[pos] not in c], key=lambda x: abs(x[3] - c[3]) + rng.random())
+        ch = place(rng, c[pos], [x[pos] for x in near[:5]], t)
+        flow = [c[0], c[1], c[2]]
+        flow[pos] = '(가)'
+        stem = rng.choice(['다음 흐름의 (가)에 들어갈 내용으로 옳은 것은?', '(가)에 들어갈 사실로 가장 적절한 것은?', '다음 사건의 흐름에서 (가)에 해당하는 것은?'])
+        q = f'{stem}\n\n' + '\n   ↓\n'.join(flow)
+        return q, [x + '.' for x in ch], f'{c[0]} → {c[1]} → {c[2]}.', '작년 16번(배경·결과 연결) 유형'
 
     # 11. 갑을병정무
     def table(self, t):
         rng = self.rng
-        g = rng.choice([x for x in MAIN if len(gov_facts(x)) >= 5])
-        facts = gov_facts(g)
+        g = rng.choice([x for x in MAIN if len(fair_facts(x)) >= 5])
+        facts = fair_facts(g)
         rng.shuffle(facts)
         clue = facts[0]
         ntrue = rng.choice([2, 3])
@@ -494,7 +684,8 @@ class Gen:
         ex = f'자료는 {g} 시기다. ' + ' / '.join(f'{"ABCD"[i]}: {"옳음" if truth[i] else "틀림(" + FACT_GOV[stmts[i]] + ")"}' for i in range(4)) + f'. 옳은 것에만 표시한 학생은 {names[t]}이다.'
         return q, names, ex, '작년 23번(갑을병정무 표) 유형'
 
-PLAN = ['order'] * 3 + ['nth'] * 2 + ['timeline_event'] * 3 + ['timeline_quote'] * 2 + ['quote_id'] * 4 + ['mismatch'] * 2 + ['bogi'] * 4 + ['which_gov'] * 2 + ['cons'] * 2 + ['table']
+PLAN = (['order'] * 2 + ['nth'] * 2 + ['timeline_event'] * 2 + ['timeline_quote'] * 2 + ['quote_id'] * 3 + ['mismatch'] * 2
+        + ['bogi'] * 3 + ['which_gov'] + ['cons'] * 2 + ['table'] + ['person'] * 2 + ['chain'] * 3)
 
 SEEN = set()  # every question already used in an earlier set
 
@@ -513,7 +704,10 @@ def build(n):
     for kind, t in zip(plan, targets):
         for _ in range(200):
             q, ch, ex, basis = getattr(g, kind)(t)
-            if qkey(q, ch) not in SEEN:
+            q, ch, ex = paraphrase(rng, q, ch, ex)
+            ans = ch[t]
+            giveaway = len([w for w in re.findall(r'[가-힣A-Za-z0-9·]{3,}', ans) if w not in GENERIC and w in q]) >= 2 and '→' not in ans
+            if qkey(q, ch) not in SEEN and not giveaway:
                 break
         else:
             raise RuntimeError(f'could not make a fresh {kind} question')
