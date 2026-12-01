@@ -693,7 +693,18 @@ def qkey(q, ch):
     # a stem that carries content (has a 자료/보기) must differ; a bare stem must at least have different 선지
     return q if '\n' in q else q + '|' + '|'.join(sorted(ch))
 
+LATE_GOVS = ('노태우', '김영삼', '김대중', '노무현', '문재인')
+
+def is_late(ex):
+    """Is the question mostly about 1988 onward (노태우 정부 이후)?"""
+    ys = sorted(int(y) for y in re.findall(r'(19[4-9]\d|20[0-2]\d)', ex))
+    if ys:
+        return ys[len(ys) // 2] >= 1988
+    return any(g in ex for g in LATE_GOVS)
+
 def build(n):
+    late_cap = 3 if n > 10 else 99  # 11회부터는 노태우 이후 문제를 세트당 3개까지만
+    late = 0
     rng = random.Random(1000 + n)
     targets = [i for i in range(5) for _ in range(5)]
     rng.shuffle(targets)
@@ -707,15 +718,16 @@ def build(n):
             q, ch, ex = paraphrase(rng, q, ch, ex)
             ans = ch[t]
             giveaway = len([w for w in re.findall(r'[가-힣A-Za-z0-9·]{3,}', ans) if w not in GENERIC and w in q]) >= 2 and '→' not in ans
-            if qkey(q, ch) not in SEEN and not giveaway:
+            if qkey(q, ch) not in SEEN and not giveaway and not (late >= late_cap and is_late(ex)):
                 break
         else:
             raise RuntimeError(f'could not make a fresh {kind} question')
         SEEN.add(qkey(q, ch))
+        late += is_late(ex)
         assert len(ch) == 5 and len(set(ch)) == 5, (kind, ch)
         qs.append(dict(question=q, choices=ch, answer=t + 1, explanation=ex, basis=basis, figure=None))
     return dict(
-        title=f'한국사 실전 모의고사 {n}회', subject='한국사', grade='고1', scope='광복 직후 ~ 현대 (2022 개정)',
+        title=f'한국사 실전 모의고사 {n}회' + (' (노태우 이후 줄임)' if n > 10 else ''), subject='한국사', grade='고1', scope='광복 직후 ~ 현대 (2022 개정)',
         analysis=dict(
             trend='작년 시험 형식(순서 나열, 몇 번째 사건, 연표 시기 고르기, 사료 읽고 찾기, <보기> 고르기, 갑을병정무 표, 잘못 연결 고르기)을 그대로 따랐어요. 보기는 같은 시기·이웃 정부의 사실로 섞어 놓아 난이도를 작년 수준으로 맞췄어요.',
             focus='프린트 전체(광복 직후 ~ 현대)의 사건·정책·사료를 날짜와 정부까지 확인한 자료표에서 출제했어요.',
@@ -726,7 +738,7 @@ def build(n):
 
 if __name__ == '__main__':
     out = []
-    for n in range(1, 11):
+    for n in range(1, 16):
         quiz = build(n)
         assert len(quiz['questions']) == 25
         c = Counter(q['answer'] for q in quiz['questions'])
