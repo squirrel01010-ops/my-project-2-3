@@ -217,10 +217,26 @@ def pick_window(rng, n, years, pool):
             return s
     raise RuntimeError('no window')
 
+# government in which each quote was issued (only clear-cut ones)
+QGOV = {'반민족 행위 처벌법': '이승만 정부', '한·일 기본 조약': '박정희 정부', '브라운 각서': '박정희 정부',
+        '7·4 남북 공동 성명': '박정희 정부', '유신 헌법': '박정희 정부', '3·1 민주 구국 선언': '박정희 정부',
+        '4·13 호헌 조치': '전두환 정부', '6월 민주 항쟁': '전두환 정부', '6·29 선언': '전두환 정부',
+        '남북 기본 합의서': '노태우 정부', '금융 실명제 실시': '김영삼 정부', '6·15 남북 공동 선언': '김대중 정부',
+        '10·4 남북 정상 선언': '노무현 정부'}
+QUOTE_USE = Counter()  # across all sets, so the same quote is not leaned on again and again
+
 class Gen:
     def __init__(self, rng, used):
         self.rng = rng
         self.used = used  # texts used as main targets in this set
+
+    def pick_quote(self, ok=lambda x: True):
+        cand = [x for x in QT if x[2] not in self.used and ok(x)]
+        low = min(QUOTE_USE[x[2]] for x in cand)
+        qt = self.rng.choice([x for x in cand if QUOTE_USE[x[2]] == low])
+        QUOTE_USE[qt[2]] += 1
+        self.used.add(qt[2])
+        return qt
 
     def fresh(self, items, key=lambda x: x):
         f = [i for i in items if key(i) not in self.used]
@@ -316,24 +332,47 @@ class Gen:
     def timeline_quote(self, t):
         rng = self.rng
         for _ in range(500):
-            qt = rng.choice(self.fresh(QT, lambda x: x[2]))
+            qt = self.pick_quote()
             an = self._timeline(t, qt[0], set())
             if an:
                 break
-        self.used.add(qt[2])
-        q = f'다음 자료가 발표된 시기를 연표에서 옳게 고른 것은?\n\n{qt[1]}\n\n' + self._line(an)
+        stem = rng.choice(['다음 자료가 발표된 시기를 연표에서 옳게 고른 것은?', '다음 자료가 나온 시기로 옳은 것은?', '다음 자료가 발표된 때를 연표의 (가)~(마)에서 고른 것은?'])
+        q = f'{stem}\n\n{qt[1]}\n\n' + self._line(an)
         ex = f'자료는 {qt[2]}({ym(qt[0])})이다. {qt[3]} 따라서 {LAB[t]}이다.'
         return q, LAB[:], ex, '작년 13번(사료 + 연표) 유형'
 
     # 8. 사료 → 무엇인가
     def quote_id(self, t):
         rng = self.rng
-        qt = rng.choice(self.fresh(QT, lambda x: x[2]))
-        self.used.add(qt[2])
+        mode = rng.choice(['name', 'after', 'before', 'gov'])
+        if mode == 'gov':
+            qt = self.pick_quote(lambda x: x[2] in QGOV)
+            g = QGOV[qt[2]]
+            idx = GOVS.index(g)
+            near = [x for x in MAIN if x != g and abs(GOVS.index(x) - idx) <= 3]
+            ch = place(rng, rng.choice(gov_facts(g)), [rng.choice(gov_facts(rng.choice(near))) for _ in range(12)], t)
+            stem = rng.choice(['다음 자료가 발표된 정부 시기의 사실로 옳은 것은?', '다음 자료가 나온 시기의 정부에 대한 설명으로 옳은 것은?'])
+            ex = f'자료는 {qt[2]}({ym(qt[0])}), {g} 시기다. {qt[3]} 정답 외의 선지는 다른 정부 시기의 일이다.'
+            return f'{stem}\n\n{qt[1]}', [c + '.' for c in ch], ex, '작년 19·24번(사료 → 시기의 사실) 유형'
+        if mode in ('after', 'before'):
+            qt = self.pick_quote()
+            win = [e for e in EV if distinct(e[0], qt[0]) and abs(int(e[0][:4]) - int(qt[0][:4])) <= 12]
+            aft = [e for e in win if sk(e[0]) > sk(qt[0])]
+            bef = [e for e in win if sk(e[0]) < sk(qt[0])]
+            right, wrong = (aft, bef) if mode == 'after' else (bef, aft)
+            if right and len(wrong) >= 4:
+                ans = rng.choice(right)
+                ch = place(rng, ans[1] + '.', [e[1] + '.' for e in wrong], t)
+                stem = rng.choice(['다음 자료가 발표된 이후에 일어난 일로 옳은 것은?', '다음 자료가 나온 뒤에 있었던 사실로 옳은 것은?'] if mode == 'after'
+                                  else ['다음 자료가 발표되기 이전에 일어난 일로 옳은 것은?', '다음 자료가 나오기 전에 있었던 사실로 옳은 것은?'])
+                ex = f'자료는 {qt[2]}({ym(qt[0])})이다. 정답 "{ans[1]}"은 {ym(ans[0])}의 일이고, 나머지는 모두 자료 {"이전" if mode == "after" else "이후"}의 일이다.'
+                return f'{stem}\n\n{qt[1]}', ch, ex, '작년 13번(사료 + 시기) 유형'
+            self.used.discard(qt[2]); QUOTE_USE[qt[2]] -= 1
+        qt = self.pick_quote()
         others = sorted([x for x in QT if x is not qt], key=lambda x: abs(sk(x[0]) - sk(qt[0])))[:7]
         ch = place(rng, qt[2], [x[2] for x in others], t)
-        q = f'다음 자료와 가장 관련 깊은 것은?\n\n{qt[1]}'
-        return q, ch, f'{qt[2]}({ym(qt[0])})이다. {qt[3]}', '작년 4·11·24번(사료 읽고 찾기) 유형'
+        stem = rng.choice(['다음 자료와 가장 관련 깊은 것은?', '다음 자료에 해당하는 것으로 옳은 것은?', '다음 자료가 가리키는 문서·사건은?'])
+        return f'{stem}\n\n{qt[1]}', ch, f'{qt[2]}({ym(qt[0])})이다. {qt[3]}', '작년 4·11·24번(사료 읽고 찾기) 유형'
 
     # 4. 정부와 정책 잘못 연결
     def mismatch(self, t):
@@ -349,7 +388,7 @@ class Gen:
                 rows.append((g, rng.choice(gov_facts(g)), g))
         ch = [f'{g} – {f}' for g, f, _ in rows]
         bad = rows[t]
-        return ('정부와 그 시기의 사실을 잘못 연결한 것은?', ch,
+        return (rng.choice(['정부와 그 시기의 사실을 잘못 연결한 것은?', '정부와 그 시기에 있었던 일의 연결이 옳지 않은 것은?', '각 정부 시기의 사실로 옳지 않은 것은?']), ch,
                 f'"{bad[1]}"는 {bad[2]} 시기의 일이다. 나머지는 바르게 연결되었다.', '작년 19번·프린트 평화적 정권 교체(정부별 정책) 유형')
 
     # 5. ㄱㄴㄷ: 같은 정부 시기의 사실
@@ -394,10 +433,24 @@ class Gen:
     # 7. 개헌
     def cons(self, t):
         rng = self.rng
-        if rng.random() < .5:
+        mode = rng.choice(['name', 'content', 'order', 'mismatch'])
+        if mode == 'name':
             name, content = rng.choice(CONS)
             ch = place(rng, name, [c[0] for c in CONS if c[0] != name], t)
             return (f'다음 내용의 헌법(개헌)으로 옳은 것은?\n\n"{content}."', ch, f'{name}: {content}.', '작년 7·22번(개헌 구분) 유형')
+        if mode == 'content':
+            name, content = rng.choice(CONS)
+            ch = place(rng, content + '.', [c[1] + '.' for c in CONS if c[0] != name], t)
+            return (f'다음 개헌의 내용으로 옳은 것은?\n\n[{name}]', ch, f'{name}: {content}.', '작년 7·22번(개헌 구분) 유형')
+        if mode == 'order':
+            rows = rng.sample(CONS, 4)
+            lab = LAB[:4]
+            by = sorted(range(4), key=lambda i: CONS.index(rows[i]))
+            correct = ' → '.join(lab[i] for i in by)
+            perms = [' → '.join(lab[i] for i in p) for p in itertools.permutations(range(4))]
+            ch = place(rng, correct, [p for p in perms if p != correct], t)
+            q = '다음 내용의 개헌을 이루어진 순서대로 옳게 나열한 것은?\n\n' + '\n'.join(f'{lab[i]} {rows[i][1]}.' for i in range(4))
+            return q, ch, '순서: ' + ' → '.join(f'{lab[i]} {rows[i][0]}' for i in by) + '.', '작년 7·22번(개헌 구분) + 순서 나열'
         rows = rng.sample(CONS, 5)
         ch, bad = [], None
         for i, (n, c) in enumerate(rows):
@@ -407,7 +460,7 @@ class Gen:
                 bad = (n, c, wrong_c)
             else:
                 ch.append(f'{n} – {c}')
-        return ('개헌과 그 내용을 잘못 연결한 것은?', ch, f'{bad[0]}는 "{bad[1]}"이다. "{bad[2]}"는 다른 개헌의 내용이다.', '작년 7·22번(개헌 구분) 유형')
+        return (rng.choice(['개헌과 그 내용을 잘못 연결한 것은?', '헌법 개정과 주요 내용의 연결이 옳지 않은 것은?']), ch, f'{bad[0]}는 "{bad[1]}"이다. "{bad[2]}"는 다른 개헌의 내용이다.', '작년 7·22번(개헌 구분) 유형')
 
     # 11. 갑을병정무
     def table(self, t):
@@ -443,6 +496,12 @@ class Gen:
 
 PLAN = ['order'] * 3 + ['nth'] * 2 + ['timeline_event'] * 3 + ['timeline_quote'] * 2 + ['quote_id'] * 4 + ['mismatch'] * 2 + ['bogi'] * 4 + ['which_gov'] * 2 + ['cons'] * 2 + ['table']
 
+SEEN = set()  # every question already used in an earlier set
+
+def qkey(q, ch):
+    # a stem that carries content (has a 자료/보기) must differ; a bare stem must at least have different 선지
+    return q if '\n' in q else q + '|' + '|'.join(sorted(ch))
+
 def build(n):
     rng = random.Random(1000 + n)
     targets = [i for i in range(5) for _ in range(5)]
@@ -452,7 +511,13 @@ def build(n):
     g = Gen(rng, set())
     qs = []
     for kind, t in zip(plan, targets):
-        q, ch, ex, basis = getattr(g, kind)(t)
+        for _ in range(200):
+            q, ch, ex, basis = getattr(g, kind)(t)
+            if qkey(q, ch) not in SEEN:
+                break
+        else:
+            raise RuntimeError(f'could not make a fresh {kind} question')
+        SEEN.add(qkey(q, ch))
         assert len(ch) == 5 and len(set(ch)) == 5, (kind, ch)
         qs.append(dict(question=q, choices=ch, answer=t + 1, explanation=ex, basis=basis, figure=None))
     return dict(
@@ -475,8 +540,11 @@ if __name__ == '__main__':
         out.append(quiz)
         json.dump(quiz, open(f'{SP}/mock{n}.json', 'w'), ensure_ascii=False)
     # how often each question text repeats across all 250
-    rep = Counter(q['question'] for qz in out for q in qz['questions'])
-    print('sets ok; duplicate question texts:', sum(v - 1 for v in rep.values() if v > 1))
+    rep = Counter(q['question'] for qz in out for q in qz['questions'] if '\n' in q['question'])
+    full = Counter(qkey(q['question'], q['choices']) for qz in out for q in qz['questions'])
+    dup = sum(v - 1 for v in rep.values() if v > 1) + sum(v - 1 for v in full.values() if v > 1)
+    assert dup == 0, dup
+    print('sets ok; duplicate questions:', dup, '| quote use:', dict(QUOTE_USE))
     if '--show' in sys.argv:
         for q in out[0]['questions'][:25]:
             print('-' * 40); print(q['question']); print(q['choices'], '정답', q['answer']); print(q['explanation'])
