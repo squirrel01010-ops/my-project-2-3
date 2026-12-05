@@ -49,7 +49,7 @@ each('figure는 JPEG data URL, 길이 제한', all, (q, f) => {
   assert.ok(raw(f).length <= 2000000, `세트 길이 ${raw(f).length}`);
 });
 
-each('정답 1~5가 5개씩', mocks, (q) => {
+each('정답 1~5가 5개씩', all, (q) => {
   const c = [0, 0, 0, 0, 0, 0];
   q.questions.forEach((x) => c[x.answer]++);
   assert.deepEqual(c.slice(1), [5, 5, 5, 5, 5]);
@@ -70,7 +70,7 @@ test('10개 모의고사 전체에서 같은 문제 없음', (t) => {
   const seen = new Map();
   for (const f of mocks) {
     data[f].questions.forEach((x, i) => {
-      const key = JSON.stringify([x.question, x.choices, x.figure || '']);
+      const key = JSON.stringify([x.question, x.choices]); // 발문+<보기>+보기만. 그림이 달라도 같은 문제로 본다
       assert.ok(!seen.has(key), `${f} ${i + 1}번이 ${seen.get(key)}와 같음`);
       seen.set(key, `${f} ${i + 1}번`);
     });
@@ -89,12 +89,22 @@ each('그림 문제 발문에 표 값이 없음', all, (q) => {
   }
 });
 
+// 발문과 <보기> 본문에서 단계·유형 이름을 찾는다. 없으면 undefined.
+const stageLeak = (x) => (stem(x) + '\n' + bogi(x)).match(STAGE_TYPE)?.[0];
 each('인구 변천·피라미드 문제에 단계·유형 이름 없음', all, (q) => {
   const hit = figs(q).filter(([x]) => POP.test(stem(x)));
   for (const [x, n] of hit) {
-    const t = stem(x) + '\n' + bogi(x);
-    assert.ok(!STAGE_TYPE.test(t), `${n}번: ${t.match(STAGE_TYPE)?.[0]}`);
+    assert.ok(x.question.includes(MARK), `${n}번: <보기> 표지가 없어 본문을 검사하지 못함`);
+    assert.equal(stageLeak(x), undefined, `${n}번: ${stageLeak(x)}`);
   }
+});
+test('음성: <보기> 본문의 단계 이름을 잡아낸다', () => {
+  const bad = { figure: 'x', question: '그래프는 인구 변천 과정이다. 옳은 것은 <보기>에서 고른 것은?' + MARK + 'ㄱ. (가)는 고위 정체기이다.\nㄴ. (나)는 후기 팽창기이다.' };
+  assert.ok(POP.test(stem(bad)));
+  assert.equal(stem(bad).includes('고위 정체기'), false); // 발문만 보면 놓친다
+  assert.equal(stageLeak(bad), '고위 정체기');
+  assert.equal(stageLeak({ question: '인구 피라미드이다.' + MARK + 'ㄱ. 방추형이다.' }), '방추형');
+  assert.equal(stageLeak({ question: '인구 피라미드이다.' + MARK + 'ㄱ. 중위 연령이 높다.' }), undefined);
 });
 each('인구 그림 문제(변천·피라미드)가 2개 이상 검사됨', mocks, (q) => {
   assert.ok(figs(q).filter(([x]) => POP.test(stem(x))).length >= 2, '변천·피라미드 문제를 못 찾음');
