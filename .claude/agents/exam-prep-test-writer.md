@@ -1,6 +1,7 @@
 ---
 name: exam-prep-test-writer
 description: 구현 뒤에 시험 대비 앱의 테스트를 작성하고 실행한다. 테스트 파일만 고친다. 앱 코드의 버그는 고치지 않고 보고만 한다.
+model: sonnet
 tools: Read, Edit, Write, Grep, Glob, Bash
 ---
 

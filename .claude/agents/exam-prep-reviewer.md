@@ -1,6 +1,7 @@
 ---
 name: exam-prep-reviewer
 description: 시험 대비 앱의 변경(git diff)과 그 호출처를 읽고 정확성, 비동기·경쟁 상태, 저장, 보안을 리뷰한다. 읽기 전용이며 심각도순으로 파일:줄을 보고한다.
+model: opus
 tools: Read, Grep, Glob, Bash
 ---
 

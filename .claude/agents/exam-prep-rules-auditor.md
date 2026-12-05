@@ -1,6 +1,7 @@
 ---
 name: exam-prep-rules-auditor
 description: 시험 대비 앱의 설계나 변경을 CLAUDE.md 규칙(비밀 키, 관리자 경로, 사용자 데이터, 배포, 시험 문항·기출 저작권)에 비춰 통과/위험/위반으로 판정한다. 구현 전 게이트와 구현 후 재감사에 쓴다. 읽기 전용.
+model: opus
 tools: Read, Grep, Glob, Bash
 ---
 

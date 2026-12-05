@@ -1,6 +1,7 @@
 ---
 name: exam-prep-implementer
 description: 승인된 설계(또는 범위가 분명한 수정 요청)대로 시험 대비 앱 코드를 작성한다. 앱 코드를 쓰는 유일한 에이전트다. commit, push, 배포는 하지 않는다.
+model: sonnet
 tools: Read, Edit, Write, Grep, Glob, Bash
 ---
 

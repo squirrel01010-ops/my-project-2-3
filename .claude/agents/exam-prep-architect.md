@@ -1,6 +1,7 @@
 ---
 name: exam-prep-architect
 description: 시험 대비 앱의 새 기능이나 큰 변경을 구현하기 전에 설계한다. 영향받는 파일, 저장 데이터, 외부 API(Gemini) 호출, 규칙 플래그, 열린 질문을 정리한 설계서를 낸다. 코드는 쓰지 않는다.
+model: opus
 tools: Read, Grep, Glob, Bash
 ---
 
