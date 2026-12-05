@@ -2,9 +2,12 @@
 - 개념 문제: 프린트 문장의 (참, 살짝 틀린) 짝에서 만든다.
 - 계산 문제: 숫자를 매번 새로 뽑고 정답을 코드로 계산한다.
 Run: python3 scripts/society_mocks.py  ->  scripts/out/society_mockN.json"""
-import json, os, random, itertools
+import json, math, os, random, itertools, re, sys
 from fractions import Fraction as F
 from collections import Counter
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # python3 -I는 스크립트 폴더를 경로에 넣지 않는다
+import figs
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'out')
 os.makedirs(OUT, exist_ok=True)
@@ -166,6 +169,8 @@ def pick_rows(rng, topic, n):
 class Gen:
     def __init__(self, rng):
         self.rng = rng
+        self.n = 1  # 세트 번호(build가 채운다)
+        self.tries = 0
 
     # ── 개념: <보기> 고르기 ──
     def tf_bogi(self, t, topic):
@@ -234,14 +239,15 @@ class Gen:
             truth = [p[1] for p in pick]
             if len(set(texts)) == 4 and 1 <= sum(truth) <= 3 and len({x.split('의')[0] + x[-6:] for x in texts}) == 4:
                 break
-        row = lambda a: f"{a['nm']} – " + ' / '.join(x for x in [f"비용 {a['cost']:,}" if a['cost'] else '', f"판매 수입 {a['rev']:,}" if a['rev'] else '', f"연봉 {a['sal']:,}" if a['sal'] else '', f"정신적 만족 {a['joy']:,}"] if x)
-        q = ('갑은 내년 1년 동안 할 일로 세 대안을 놓고 고민하고 있다. 표는 각 대안을 화폐 단위로 평가한 것이다. 이에 대한 설명으로 옳은 것만을 <보기>에서 있는 대로 고른 것은? (단위: 만 원, 다른 요소는 고려하지 않는다.)\n\n'
-             + '\n'.join(f'{mark[k]} {row(a)}' for k, a in enumerate(alts))
-             + '\n\n<보기>\n' + '\n'.join(f'{BK[k]}. {s}.' for k, s in enumerate(texts)))
+        v = lambda x: f'{x:,}' if x else '-'
+        fig = dict(type='table', unit='(단위: 만 원)', header=['대안', '비용', '판매 수입', '연봉', '정신적 만족'],
+                   rows=[[f"{mark[k]} {a['nm']}", v(a['cost']), v(a['rev']), v(a['sal']), v(a['joy'])] for k, a in enumerate(alts)])
+        q = ('갑은 내년 1년 동안 할 일로 세 대안을 놓고 고민하고 있다. 표는 각 대안을 화폐 단위로 평가한 것이다. 이에 대한 설명으로 옳은 것만을 <보기>에서 있는 대로 고른 것은? (단위: 만 원, 다른 요소는 고려하지 않는다.)\n\n<보기>\n'
+             + '\n'.join(f'{BK[k]}. {s}.' for k, s in enumerate(texts)))
         ex = ('각 대안의 가치(편익−명시적 비용): ' + ', '.join(f"{mark[k]} {a['val']:,}" for k, a in enumerate(alts)) + '.\n'
               + '기회비용(명시적 비용 + 포기한 최선의 대안 가치): ' + ', '.join(f"{mark[k]} {a['oc']:,}" for k, a in enumerate(alts)) + '.\n'
               + '순편익: ' + ', '.join(f"{mark[k]} {a['net']:+,}" for k, a in enumerate(alts)) + f' → {mark[best]}이(가) 합리적.')
-        return q, bogi_choices(rng, truth, t), ex, 2
+        return q, bogi_choices(rng, truth, t), ex, 2, fig
 
     # ── 계산: 비교 우위(최대 생산량) ──
     def comp_max(self, t):
@@ -268,12 +274,13 @@ class Gen:
             truth = [p[1] for p in pick]
             if 1 <= sum(truth) <= 3 and len({p[0] for p in pick}) == 4:
                 break
+        fig = dict(type='table', header=['구분', 'X재 최대 생산량', 'Y재 최대 생산량'], rows=[['갑국', str(gx), str(gy)], ['을국', str(ex_), str(ey)]])
         q = ('표는 직선인 생산 가능 곡선상에서 X재와 Y재만 생산하는 갑국과 을국의 최대 생산 가능량이다. 이에 대한 설명으로 옳은 것만을 <보기>에서 있는 대로 고른 것은? (단, 양국의 생산 요소의 양은 같고, 비교 우위가 있는 재화에 특화하여 교역한다.)\n\n'
-             f'• 갑국: X재 최대 {gx}개, Y재 최대 {gy}개\n• 을국: X재 최대 {ex_}개, Y재 최대 {ey}개\n\n<보기>\n'
+             '<보기>\n'
              + '\n'.join(f'{BK[k]}. {p[0]}.' for k, p in enumerate(pick)))
         ex = (f'X재 1개의 기회비용: 갑국 Y재 {fr(og)}개, 을국 Y재 {fr(oe)}개 → {"갑국 X재, 을국 Y재" if g_x else "갑국 Y재, 을국 X재"}에 비교 우위. '
               f'Y재 1개의 기회비용: 갑국 X재 {fr(1 / og)}개, 을국 X재 {fr(1 / oe)}개. 양국 모두 이익인 교환 비율은 X재 1개당 Y재 {fr(lo)}~{fr(hi)}개 사이.')
-        return q, bogi_choices(rng, truth, t), ex, 5
+        return q, bogi_choices(rng, truth, t), ex, 5, fig
 
     # ── 계산: 비교 우위(생산비) ──
     def comp_cost(self, t):
@@ -294,12 +301,12 @@ class Gen:
             cands_false.append('갑국은 두 재화 모두에 절대 우위가 있다')
         correct = rng.choice(cands_true)
         ch = place(rng, correct + '.', [c + '.' for c in cands_false], t)
-        q = (f'표는 갑국과 을국이 자동차와 의류 1단위를 생산하는 데 드는 비용이다. 양국이 비교 우위 상품에 특화하여 1:1로 교환할 때에 대한 설명으로 옳은 것은? (단, 생산 요소는 생산비만큼만 있다.)\n\n'
-             f'• 갑국: 자동차 {a1}원, 의류 {b1}원\n• 을국: 자동차 {a2}원, 의류 {b2}원')
-        ex = (f'자동차 1단위의 기회비용: 갑국 의류 {fr(F(a1, b1))}, 을국 의류 {fr(F(a2, b2))} → 갑국 자동차, 을국 의류 특화.\n'
+        fig = dict(type='table', unit='(단위: 원)', header=['구분', '자동차', '의류'], rows=[['갑국', str(a1), str(b1)], ['을국', str(a2), str(b2)]])
+        q = '표는 갑국과 을국이 자동차와 의류 1단위를 생산하는 데 드는 비용이다. 양국이 비교 우위 상품에 특화하여 1:1로 교환할 때에 대한 설명으로 옳은 것은? (단, 생산 요소는 생산비만큼만 있다.)'
+        ex = (f'자동차 1단위의 기회비용: 갑국 의류 {fr(F(a1, b1))}, 을국 의류 {fr(F(a2, b2))} → 갑국은 자동차, 을국은 의류에 비교 우위가 있어 특화.\n'
               f'갑국: 자동차 2단위({2 * a1}원)를 만들어 1단위를 의류(갑국 가치 {b1}원)와 교환 → {a1 + b1}원 가치 → {g1}원 이익.\n'
               f'을국: 의류 2단위({2 * b2}원)를 만들어 1단위를 자동차(을국 가치 {a2}원)와 교환 → {a2 + b2}원 가치 → {g2}원 이익.')
-        return q, ch, ex, 5
+        return q, ch, ex, 5, fig
 
     # ── 환율 ──
     def fx(self, t):
@@ -340,9 +347,10 @@ class Gen:
                  f'총부양비는 {abs(o - y)}이다', '유소년층 인구가 노년층 인구보다 많다' if young < old else '노년층 인구가 유소년층 인구보다 많다']
         correct = rng.choice(true)
         ch = place(rng, correct + '.', [f + '.' for f in false if f not in true], t)
-        q = f'다음은 갑국의 연령별 인구이다. 이에 대한 설명으로 옳은 것은?\n\n0~14세: {young:,}만 명 / 15~64세: {w:,}만 명 / 65세 이상: {old:,}만 명'
+        fig = dict(type='table', unit='(단위: 만 명)', header=['구분', '0~14세', '15~64세', '65세 이상'], rows=[['인구', f'{young:,}', f'{w:,}', f'{old:,}']])
+        q = '표는 갑국의 연령별 인구를 나타낸 것이다. 이에 대한 설명으로 옳은 것은?'
         ex = f'유소년 부양비 = {young}÷{w}×100 = {y}, 노년 부양비 = {old}÷{w}×100 = {o}, 총부양비 = {y + o}, 노령화 지수 = {old}÷{young}×100 = {aging}.'
-        return q, ch, ex, 7
+        return q, ch, ex, 7, fig
 
     # ── 외부 효과 사례 ──
     def ext(self, t):
@@ -434,34 +442,157 @@ class Gen:
         ch = place(rng, wrong, rights, t)
         return ('국제 분쟁과 그 원인을 잘못 연결한 것은?', ch, f'{rows[bad_i][0]}: {rows[bad_i][1]}. ("{rows[swap_i][1]}"은(는) {rows[swap_i][0]}의 원인이다.)', 6)
 
-    # ── 인구 변천 모형 ──
+    # ── 인구 변천 모형(그래프 읽기) ──
     def transition(self, t):
         rng = self.rng
-        st = [('1단계(고위 정체기)', '출생률과 사망률이 모두 매우 높아 인구 증가가 정체된다'),
-              ('2단계(초기 팽창기)', '출생률은 높은데 사망률이 급격히 낮아져 인구가 빠르게 늘어난다'),
-              ('3단계(후기 팽창기)', '출생률이 급격히 낮아지고 사망률은 완만히 낮아져 인구 증가율이 둔화된다'),
-              ('4단계(저위 정체기)', '출생률과 사망률이 모두 매우 낮아 인구 증가가 정체된다')]
-        s = rng.choice(st)
-        wrongs = [f'{x[0]} – {s[1]}' for x in st if x is not s] + [f'{s[0]} – {x[1]}' for x in st if x is not s]
-        ch = place(rng, f'{s[0]} – {s[1]}', wrongs, t)
-        return ('인구 변천 모형의 단계와 특징을 바르게 연결한 것은?', ch, ' / '.join(f'{a}: {b}' for a, b in st) + '.', 7)
+        N = 48  # 곡선 점 49개, 구간 (가)~(라)는 12칸씩
+        sig = lambda x, c, k: 1 / (1 + math.exp(-k * (x - c)))
+        for _ in range(300):
+            bh, dh = rng.uniform(.88, .95), rng.uniform(.78, .86)
+            bl = rng.uniform(.18, .28)
+            dl = bl - rng.uniform(0, .08)
+            bc, dc, k = rng.uniform(.58, .64), rng.uniform(.29, .35), rng.uniform(13, 16)
+            b = [round(bh - (bh - bl) * sig(i / N, bc, k), 3) for i in range(N + 1)]
+            d = [round(dh - (dh - dl) * sig(i / N, dc, k), 3) for i in range(N + 1)]
+            seg = lambda a, g: a[12 * g:12 * g + 13]
+            mean = lambda a, g: sum(seg(a, g)) / 13
+            mb, md = [mean(b, g) for g in range(4)], [mean(d, g) for g in range(4)]
+            mr = [x - y for x, y in zip(mb, md)]  # 구간별 인구 증가율(출생률-사망률)
+            drop_b = [seg(b, g)[0] - seg(b, g)[-1] for g in range(4)]
+            drop_d = [seg(d, g)[0] - seg(d, g)[-1] for g in range(4)]
+            cands = []  # (템플릿, 문장, 참거짓)
+            big = lambda x, y: abs(x - y) >= .1  # 차이가 곡선 높이의 0.1 이상일 때만 문장으로 쓴다
+            for x, y in itertools.permutations(range(4), 2):
+                for key, m, nm in (('mb', mb, '출생률'), ('md', md, '사망률'), ('mr', mr, '인구 증가율')):
+                    if big(m[x], m[y]):
+                        cands.append((key, f'{LAB[x]}는 {LAB[y]}보다 {nm}이 높다', m[x] > m[y]))
+            for x in range(4):
+                if big(mb[x], md[x]):
+                    cands.append(('bd', f'{LAB[x]}에서는 출생률이 사망률보다 높다', mb[x] > md[x]))
+            for key, vals, what in (('db', drop_b, '출생률이 가장 급격히 감소하는'), ('dd', drop_d, '사망률이 가장 급격히 감소하는'), ('mx', mr, '인구 증가율이 가장 높은')):
+                top = sorted(vals, reverse=True)
+                if top[0] - top[1] >= .1:
+                    for x in range(4):
+                        cands.append((key, f'{what} 구간은 {LAB[x]}이다', vals[x] == top[0]))
+            keys = sorted({c[0] for c in cands})
+            if len(keys) < 4:
+                continue
+            for _ in range(60):
+                pick = [rng.choice([c for c in cands if c[0] == kk]) for kk in rng.sample(keys, 4)]
+                if 1 <= sum(p[2] for p in pick) <= 3:
+                    break
+            else:
+                continue
+            break
+        else:
+            raise RuntimeError('transition')
+        texts, truth = [p[1] for p in pick], [p[2] for p in pick]
+        q = ('그래프는 어느 나라의 인구 변천 과정을 나타낸 것이다. (가)~(라) 구간에 대한 설명으로 옳은 것만을 <보기>에서 있는 대로 고른 것은? (단, 인구 증가율은 출생률에서 사망률을 뺀 값이다.)\n\n<보기>\n'
+             + '\n'.join(f'{BK[i]}. {x}.' for i, x in enumerate(texts)))
+        names = ['고위 정체기(출생률·사망률 모두 높아 인구 증가 정체)', '초기 팽창기(사망률 급감, 출생률 높음 → 증가율 최고)',
+                 '후기 팽창기(출생률 급감, 증가율 둔화)', '저위 정체기(출생률·사망률 모두 낮아 인구 증가 정체)']
+        ex = ('인구 변천 모형에서 (가)~(라)는 1~4단계 순서다. ' + ' / '.join(f'{LAB[g]} {g + 1}단계 {names[g]}' for g in range(4)) + '.\n'
+              + '구간별 평균 출생률·사망률(그래프 높이 0~1): ' + ', '.join(f'{LAB[g]} {mb[g]:.2f}·{md[g]:.2f}' for g in range(4)) + '.\n'
+              + ' / '.join(f'{BK[i]}: ' + ('옳음' if ok else '틀림') for i, ok in enumerate(truth)) + '.')
+        return q, bogi_choices(rng, truth, t), ex, 7, dict(type='transition', birth=b, death=d)
 
-    # ── 인구 피라미드 ──
+    # ── 인구 피라미드(그림 읽기) ──
+    SHAPES = {  # 0~4, 5~9, ..., 75~79, 80세 이상의 상대 크기
+        '피라미드형': [1, .87, .76, .66, .57, .49, .42, .36, .31, .26, .22, .18, .15, .12, .09, .06, .04],
+        '종형': [.9, .93, .96, .98, 1, 1.02, 1.03, 1.03, 1.02, 1, .96, .9, .8, .68, .56, .44, .32],
+        '방추형': [.5, .54, .6, .7, .82, .94, 1.04, 1.1, 1.12, 1.1, 1.04, .96, .88, .8, .7, .6, .5],
+        '별형': [.5, .46, .46, .6, .95, 1.4, 1.5, 1.42, 1.25, 1, .8, .62, .48, .36, .26, .18, .1],
+        '표주박형': [.7, .66, .64, .55, .38, .32, .34, .4, .55, .72, .86, .95, 1, 1, .9, .76, .6],
+    }
+    PYR_DESC = {'피라미드형': '유소년층이 많고 노년층이 적은 개발도상국형', '종형': '유소년층과 청장년층이 비슷한 선진국형', '방추형': '유소년층이 적고 노년층이 많은 저출산 선진국형',
+                '별형': '청장년층 유입이 많은 도시형', '표주박형': '청장년층이 유출된 농촌형'}
+    PYR_PAIRS = list(itertools.combinations(SHAPES, 2))
+
+    @staticmethod
+    def pyr_stats(a):  # 5세 단위 17칸 -> (유소년 비율, 노년 비율, 중위 연령, 노령화 지수, 총부양비)
+        tot = sum(a)
+        young, work, old = sum(a[:3]), sum(a[3:13]), sum(a[13:])
+        c, med = 0, None
+        for i, v in enumerate(a):
+            if c + v >= tot / 2:
+                med = 5 * i + 5 * (tot / 2 - c) / v
+                break
+            c += v
+        return young / tot * 100, old / tot * 100, med, old / young * 100, (young + old) / work * 100
+
     def pyramid(self, t):
         rng = self.rng
-        ps = [('피라미드형', '출산율이 높은 개발도상국'), ('종형', '인구가 정체된 선진국'), ('방추형', '출산율이 낮아 인구가 감소하는 선진국'),
-              ('별형', '청장년층이 유입되는 도시나 산업화 지역'), ('표주박형', '청장년층이 유출되는 농촌 지역')]
-        p = rng.choice(ps)
-        ch = place(rng, f'{p[0]} – {p[1]}', [f'{p[0]} – {x[1]}' for x in ps if x is not p] + [f'{x[0]} – {p[1]}' for x in ps if x is not p], t)
-        return ('인구 피라미드 유형과 주로 나타나는 지역을 바르게 연결한 것은?', ch, ' / '.join(f'{a}: {b}' for a, b in ps) + '.', 7)
+        pairs = self.PYR_PAIRS
+        names = list(pairs[(self.n - 1 + 3 * self.tries) % len(pairs)])
+        self.tries += 1
+        rng.shuffle(names)
+        for _ in range(300):
+            arrs = []
+            for nm in names:
+                a = [v * (1 + rng.uniform(-.05, .05)) for v in self.SHAPES[nm]]
+                tot = sum(a)
+                arrs.append([round(v * 100 / tot, 2) for v in a])
+            st = [self.pyr_stats(a) for a in arrs]
+            diff = lambda x, y: abs(x - y) / min(x, y) >= .15  # 상대 차이 15% 이상일 때만 문장으로 쓴다
+            cands = []
+            for key, idx, nm in (('young', 0, '유소년층 인구 비율'), ('old', 1, '노년층 인구 비율'), ('med', 2, '중위 연령'), ('aging', 3, '노령화 지수'), ('dep', 4, '총부양비')):
+                for x, y in ((0, 1), (1, 0)):
+                    if diff(st[x][idx], st[y][idx]):
+                        cands.append((key, f'{LAB[x]}는 {LAB[y]}보다 {nm}{"이" if (ord(nm[-1]) - 0xAC00) % 28 else "가"} 높다', st[x][idx] > st[y][idx]))
+            for x in (0, 1):
+                if diff(st[x][0], st[x][1]):
+                    cands.append(('yo', f'{LAB[x]}는 노년층 인구 비율이 유소년층 인구 비율보다 높다', st[x][1] > st[x][0]))
+                if diff(st[x][3], 100):
+                    cands.append(('100', f'{LAB[x]}의 노령화 지수는 100보다 크다', st[x][3] > 100))
+            keys = sorted({c[0] for c in cands})
+            if len(keys) < 4:
+                continue
+            ok = False
+            for _ in range(60):
+                pick = [rng.choice([c for c in cands if c[0] == kk]) for kk in rng.sample(keys, 4)]
+                if 1 <= sum(p[2] for p in pick) <= 3:
+                    ok = True
+                    break
+            if ok:
+                break
+        else:
+            raise RuntimeError('pyramid')
+        texts, truth = [p[1] for p in pick], [p[2] for p in pick]
+        q = ('그림은 두 나라 (가), (나)의 인구 피라미드이다. 이에 대한 설명으로 옳은 것만을 <보기>에서 있는 대로 고른 것은? (단, 0~14세는 유소년층, 15~64세는 생산 가능 인구, 65세 이상은 노년층이다.)\n\n<보기>\n'
+             + '\n'.join(f'{BK[i]}. {x}.' for i, x in enumerate(texts)))
+        ex = ('인구 피라미드 유형: ' + ', '.join(f'{LAB[i]} {nm}({self.PYR_DESC[nm]})' for i, nm in enumerate(names)) + '.\n'
+              + ', '.join(f'{LAB[i]}: 유소년층 {s[0]:.0f}%, 노년층 {s[1]:.0f}%, 중위 연령 약 {s[2]:.0f}세, 노령화 지수 {s[3]:.0f}, 총부양비 {s[4]:.0f}' for i, s in enumerate(st)) + '.\n'
+              + ' / '.join(f'{BK[i]}: ' + ('옳음' if ok else '틀림') for i, ok in enumerate(truth)) + '. (노령화 지수 = 노년층÷유소년층×100)')
+        return q, bogi_choices(rng, truth, t), ex, 7, dict(type='pyramid', labels=['(가)', '(나)'], pops=arrs)
 
 PLAN = ['tf_bogi'] * 7 + ['tf_one'] * 5 + ['opp'] * 2 + ['comp_max', 'comp_cost', 'fx', 'dep', 'goods', 'cap', 'conflict', 'transition', 'pyramid'] + ['ext'] * 2
 TOPIC_OF = {'opp': 2, 'comp_max': 5, 'comp_cost': 5, 'fx': 4, 'dep': 7, 'ext': 3, 'goods': 3, 'cap': 1, 'conflict': 6, 'transition': 7, 'pyramid': 7}
 SEEN = set()
+FIG_KEYWORDS = {'opp': ['기회비용', '순편익'], 'comp_max': ['비교 우위'], 'comp_cost': ['비교 우위'], 'dep': ['부양비', '노령화'],
+                'transition': ['인구 변천 모형', '출생률', '사망률'], 'pyramid': ['인구 피라미드', '노령화 지수']}
+SECRET_NAMES = {'transition': ['고위', '저위', '정체기', '팽창기', '단계'], 'pyramid': ['피라미드형', '종형', '방추형', '별형', '표주박형']}
+
+def raw_nums(fig):  # 그림에 적힌 숫자(표의 값). 곡선·피라미드 값은 소수라 문장에 쓰이지 않는다.
+    if not fig or fig['type'] != 'table':
+        return set()
+    return {int(x.replace(',', '')) for row in fig['rows'] for c in row[1:] for x in re.findall(r'\d[\d,]*', c)}
+
+def leaks(q, fig):  # 발문·<보기>에 그림의 숫자가 그대로 나오면 True
+    return bool(raw_nums(fig) & {int(x.replace(',', '')) for x in re.findall(r'\d[\d,]*', q)})
+
+def check_fig(kind, q, fig):  # 그림 문제 검사: 정답·유형 이름이 새지 않는지, 해설에 단원 키워드가 있는지
+    assert not leaks(q['question'], fig), q['question']
+    assert not any(w in q['question'] for w in SECRET_NAMES.get(kind, [])), q['question']
+    assert set(fig) <= {'type', 'unit', 'header', 'rows', 'birth', 'death', 'labels', 'pops'}, set(fig)
+    blob = json.dumps(fig, ensure_ascii=False)
+    assert not any(w in blob for w in ('answer', 'truth', '정답', '옳', '고위', '정체기', '피라미드형', '종형', '방추형', '별형', '표주박형')), blob[:80]
+    has = [w in q['explanation'] for w in FIG_KEYWORDS[kind]]
+    assert all(has) if kind in SECRET_NAMES else any(has), q['explanation'][:60]  # 변천·피라미드는 키워드 전부, 나머지는 하나 이상
 
 def build(n):
     rng = random.Random(500 + n)
     g = Gen(rng)
+    g.n = n
     targets = [i for i in range(5) for _ in range(5)]
     rng.shuffle(targets)
     plan = PLAN[:]
@@ -473,20 +604,22 @@ def build(n):
     for kind, t in zip(plan, targets):
         for _ in range(300):
             if kind in ('tf_bogi', 'tf_one'):
-                q, ch, ex, topic = getattr(g, kind)(t, topics[len([x for x in qs if x['kind'] in ('tf_bogi', 'tf_one')]) % 12])
+                q, ch, ex, topic, *fig = getattr(g, kind)(t, topics[len([x for x in qs if x['kind'] in ('tf_bogi', 'tf_one')]) % 12])
             else:
-                q, ch, ex, topic = getattr(g, kind)(t)
-            key = q + '|' + '|'.join(sorted(ch))
-            if key not in SEEN:
+                q, ch, ex, topic, *fig = getattr(g, kind)(t)
+            fig = fig[0] if fig else None
+            key = q + '|' + '|'.join(sorted(ch)) + '|' + json.dumps(fig, sort_keys=True)
+            if key not in SEEN and not leaks(q, fig):
                 break
         else:
             raise RuntimeError(kind)
         SEEN.add(key)
+        if fig:
+            check_fig(kind, dict(question=q, explanation=ex), fig)
         assert len(ch) == 5 and len(set(ch)) == 5, (kind, ch)
-        qs.append(dict(kind=kind, question=q, choices=ch, answer=t + 1, explanation=ex, basis=f'프린트 {TOPIC[topic]} 단원', topic=topic))
+        qs.append(dict(kind=kind, question=q, choices=ch, answer=t + 1, explanation=ex, basis=f'프린트 {TOPIC[topic]} 단원', topic=topic, figure=fig))
     for q in qs:
         q.pop('kind'); q.pop('topic')
-        q['figure'] = None
     return dict(title=f'통합사회2 실전 모의고사 {n}회', subject='통합사회', grade='고1', scope='Ⅰ 자본주의 ~ Ⅴ 인구·에너지',
                 analysis=dict(trend='작년 시험처럼 <보기> 고르기와 계산 문제(기회비용, 비교 우위, 환율, 부양비)를 많이 넣었어요. 계산 문제는 숫자를 회마다 새로 뽑아요.',
                               focus='프린트 전 단원(자본주의, 경제 체제, 합리적 선택, 시장 실패, 금융·환율, 무역, 세계화와 평화, 인구, 에너지)에서 고르게 출제했어요.',
@@ -494,9 +627,14 @@ def build(n):
                 questions=qs)
 
 if __name__ == '__main__':
-    for n in range(1, N_SETS + 1):
-        quiz = build(n)
+    quizzes = [build(n) for n in range(1, N_SETS + 1)]
+    figqs = [q for quiz in quizzes for q in quiz['questions'] if q['figure']]
+    for url, q in zip(figs.render([q['figure'] for q in figqs]), figqs):  # 그림은 한 번에 모아서 렌더링
+        q['figure'] = url
+    for n, quiz in enumerate(quizzes, 1):
         c = Counter(q['answer'] for q in quiz['questions'])
         assert len(quiz['questions']) == 25 and all(c[i] == 5 for i in range(1, 6)), c
-        json.dump(quiz, open(os.path.join(OUT, f'society_mock{n}.json'), 'w'), ensure_ascii=False)
+        assert sum(1 for q in quiz['questions'] if q['figure']) == 7
+        assert sum(len(q['figure'] or '') for q in quiz['questions']) <= 2_000_000
+        json.dump(quiz, open(os.path.join(OUT, f'society_mock{n}.json'), 'w', encoding='utf-8'), ensure_ascii=False)
     print('ok', N_SETS, 'sets; TF rows used min/max:', min(USE[r[1]] for r in TF), max(USE[r[1]] for r in TF))

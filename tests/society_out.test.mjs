@@ -1,0 +1,110 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import { validateQuiz } from '../src/validate.js';
+
+const OUT = new URL('../scripts/out/', import.meta.url);
+const mocks = Array.from({ length: 10 }, (_, i) => `society_mock${i + 1}.json`);
+const all = [...mocks, 'society_set.json'];
+const load = (f) => (fs.existsSync(new URL(f, OUT)) ? JSON.parse(fs.readFileSync(new URL(f, OUT), 'utf8')) : null);
+const data = Object.fromEntries(all.map((f) => [f, load(f)]));
+const raw = (f) => fs.readFileSync(new URL(f, OUT), 'utf8');
+
+// 파일이 없으면 건너뛰고, 있으면 fn(quiz)를 실행한다.
+function each(name, files, fn) {
+  for (const f of files) {
+    test(`${f}: ${name}`, (t) => {
+      if (!data[f]) return t.skip('결과 파일 없음');
+      fn(data[f], f);
+    });
+  }
+}
+const isMock = (f) => f !== 'society_set.json';
+const figs = (quiz) => quiz.questions.map((x, i) => [x, i + 1]).filter(([x]) => x.figure);
+const stem = (x) => x.question.split('<보기>')[0];
+const bogi = (x) => (x.question.includes('<보기>') ? x.question.split('<보기>')[1] : '');
+
+each('validateQuiz 통과', all, (q) => assert.equal(validateQuiz(q), null));
+
+each('25문제, 그림 7개', mocks, (q) => {
+  assert.equal(q.questions.length, 25);
+  assert.equal(figs(q).length, 7);
+});
+each('25문제, 그림 5개', ['society_set.json'], (q) => {
+  assert.equal(q.questions.length, 25);
+  assert.equal(figs(q).length, 5);
+});
+
+each('figure는 JPEG data URL, 길이 제한', all, (q, f) => {
+  const P = 'data:image/jpeg;base64,';
+  for (const [x, n] of figs(q)) {
+    assert.ok(x.figure.startsWith(P), `${n}번 접두사`);
+    assert.ok(x.figure.length <= 300000, `${n}번 길이 ${x.figure.length}`);
+    const b = Buffer.from(x.figure.slice(P.length), 'base64');
+    assert.ok(b[0] === 0xff && b[1] === 0xd8, `${n}번 JPEG 시그니처 아님`);
+  }
+  assert.ok(raw(f).length <= 2000000, `세트 길이 ${raw(f).length}`);
+});
+
+each('정답 1~5가 5개씩', mocks, (q) => {
+  const c = [0, 0, 0, 0, 0, 0];
+  q.questions.forEach((x) => c[x.answer]++);
+  assert.deepEqual(c.slice(1), [5, 5, 5, 5, 5]);
+});
+each('정답은 1~5 정수', ['society_set.json'], (q) => {
+  q.questions.forEach((x, i) => assert.ok(Number.isInteger(x.answer) && x.answer >= 1 && x.answer <= 5, `${i + 1}번`));
+});
+
+each('보기 5개가 서로 다름', all, (q) => {
+  q.questions.forEach((x, i) => {
+    assert.equal(x.choices.length, 5, `${i + 1}번 보기 수`);
+    assert.equal(new Set(x.choices).size, 5, `${i + 1}번 보기 중복`);
+  });
+});
+
+test('10개 모의고사 전체에서 같은 문제 없음', (t) => {
+  if (mocks.some((f) => !data[f])) return t.skip('결과 파일 없음');
+  const seen = new Map();
+  for (const f of mocks) {
+    data[f].questions.forEach((x, i) => {
+      const key = JSON.stringify([x.question, x.choices, x.figure || '']);
+      assert.ok(!seen.has(key), `${f} ${i + 1}번이 ${seen.get(key)}와 같음`);
+      seen.set(key, `${f} ${i + 1}번`);
+    });
+  }
+});
+
+const VALUE_LINE = /\d[\d,.]*\s*(만\s*명|만\s*원|원\b)|최대 생산량\s*[:은는]?\s*\d|\d\s*최대 생산량/;
+const STAGE_TYPE = /고위 정체기|초기 팽창기|후기 팽창기|저위 정체기|피라미드형|종형|방추형|별형|표주박형/;
+const POP = /인구 변천|인구 피라미드/; // 구현 문구가 '인구 변천 과정'이라 '모형'보다 넓게 잡음
+
+each('그림 문제 발문에 표 값이 없음', all, (q) => {
+  for (const [x, n] of figs(q)) {
+    const s = stem(x);
+    assert.ok(!s.includes('•'), `${n}번 • 있음`);
+    assert.ok(!VALUE_LINE.test(s), `${n}번 발문에 표 값: ${s.match(VALUE_LINE)?.[0]}`);
+  }
+});
+
+each('인구 변천·피라미드 문제에 단계·유형 이름 없음', all, (q) => {
+  const hit = figs(q).filter(([x]) => POP.test(stem(x)));
+  for (const [x, n] of hit) {
+    const t = stem(x) + '\n' + bogi(x);
+    assert.ok(!STAGE_TYPE.test(t), `${n}번: ${t.match(STAGE_TYPE)?.[0]}`);
+  }
+});
+each('인구 그림 문제가 최소 1개 검사됨', mocks, (q) => {
+  assert.ok(figs(q).filter(([x]) => POP.test(stem(x))).length >= 2, '변천·피라미드 문제를 못 찾음');
+});
+
+each('그림 문제 해설에 단원 키워드', all, (q) => {
+  for (const [x, n] of figs(q)) assert.match(x.explanation, /기회비용|순편익|비교 우위|부양비|노령화|인구 변천 모형|인구 피라미드/, `${n}번`);
+});
+
+test('음성: figure가 외부 URL이면 검증 실패', (t) => {
+  const q = data['society_mock1.json'];
+  if (!q) return t.skip('결과 파일 없음');
+  const c = structuredClone(q);
+  c.questions.find((x) => x.figure).figure = 'https://x.example/a.png';
+  assert.equal(typeof validateQuiz(c), 'string');
+});

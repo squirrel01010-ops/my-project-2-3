@@ -6,7 +6,7 @@ Cloudflare Worker(`src/worker.js`) + 정적 페이지(`public/`). 학생은 문�
 - 테스트: `npm test` (`node --test tests/*.test.mjs`)
 - 로컬 실행: `npm run dev` (`.dev.vars`에 `ADMIN_PASSWORD`, `GEMINI_KEYS` 필요, git에 올리지 않음)
 - 배포: `CLOUDFLARE_API_TOKEN=dummy npx wrangler deploy` (프록시가 토큰을 대신 넣는다)
-- 문제 생성(통합사회2): `python3 -I scripts/society_set.py`, `python3 -I scripts/society_mocks.py` → `scripts/out/*.json`
+- 문제 생성(통합사회2): `python3 -I scripts/society_set.py`, `python3 -I scripts/society_mocks.py` → `scripts/out/*.json` (그림 생성에 Playwright(chromium)와 Pillow가 필요함)
 - 문제 게시: `curl -X POST $URL/api/quizzes -H 'x-admin-password: …' --data-binary @파일.json` (파이썬 urllib은 Cloudflare가 403으로 막는다)
 
 ## 금지 규칙 (감사 기준)
