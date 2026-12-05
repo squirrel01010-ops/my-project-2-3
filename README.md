@@ -1,4 +1,4 @@
-# 시험 대비 예상문제 앱
+# 시험 대비 예상문제 앱 (현재 과목: 통합사회2)
 
 https://exam-prep.ststst.workers.dev — 학생은 바로 문제 풀기, 맨 아래 "관리자"(또는 `/#admin`)로 관리자 화면.
 
@@ -8,3 +8,5 @@ https://exam-prep.ststst.workers.dev — 학생은 바로 문제 풀기, 맨 아
 - 비밀번호·Gemini 키(쉼표로 여러 개, 바쁘면 돌아가며 재시도): `npx wrangler secret put ADMIN_PASSWORD` / `GEMINI_KEYS`
 - 로컬 실행: `.dev.vars`에 같은 값 넣고 `npm run dev`
 - 배포: `npm run deploy`, 테스트: `npm test`
+
+- 통합사회2 문제: `python3 scripts/society_set.py`(작년 기출 반영 25문제), `python3 scripts/society_mocks.py`(실전 모의고사 10세트) → `scripts/out/*.json`을 `/api/quizzes`에 POST
