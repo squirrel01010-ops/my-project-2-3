@@ -166,6 +166,9 @@ def pick_rows(rng, topic, n):
         USE[r[1]] += 1
     return out
 
+class Retry(Exception):
+    pass
+
 class Gen:
     def __init__(self, rng):
         self.rng = rng
@@ -460,20 +463,18 @@ class Gen:
             mr = [x - y for x, y in zip(mb, md)]  # 구간별 인구 증가율(출생률-사망률)
             drop_b = [seg(b, g)[0] - seg(b, g)[-1] for g in range(4)]
             drop_d = [seg(d, g)[0] - seg(d, g)[-1] for g in range(4)]
-            cands = []  # (템플릿, 문장, 참거짓)
+            cands = []  # (템플릿, 문장, 참거짓, 근거 값)
             big = lambda x, y: abs(x - y) >= .1  # 차이가 곡선 높이의 0.1 이상일 때만 문장으로 쓴다
             for x, y in itertools.permutations(range(4), 2):
                 for key, m, nm in (('mb', mb, '출생률'), ('md', md, '사망률'), ('mr', mr, '인구 증가율')):
                     if big(m[x], m[y]):
-                        cands.append((key, f'{LAB[x]}는 {LAB[y]}보다 {nm}이 높다', m[x] > m[y]))
-            for x in range(4):
-                if big(mb[x], md[x]):
-                    cands.append(('bd', f'{LAB[x]}에서는 출생률이 사망률보다 높다', mb[x] > md[x]))
-            for key, vals, what in (('db', drop_b, '출생률이 가장 급격히 감소하는'), ('dd', drop_d, '사망률이 가장 급격히 감소하는'), ('mx', mr, '인구 증가율이 가장 높은')):
+                        cands.append((key, f'{LAB[x]}는 {LAB[y]}보다 {nm}이 높다', m[x] > m[y], f'구간 평균 {nm} {LAB[x]} {m[x]:.2f}, {LAB[y]} {m[y]:.2f}'))
+            for key, vals, what, ev in (('db', drop_b, '출생률이 가장 급격히 감소하는', '구간별 출생률 감소량'), ('dd', drop_d, '사망률이 가장 급격히 감소하는', '구간별 사망률 감소량'),
+                                        ('mx', mr, '인구 증가율이 가장 높은', '구간별 인구 증가율(평균 출생률-평균 사망률)')):
                 top = sorted(vals, reverse=True)
-                if top[0] - top[1] >= .1:
+                if top[0] - top[1] >= .15:  # 1·2위 차이가 0.15 이상일 때만
                     for x in range(4):
-                        cands.append((key, f'{what} 구간은 {LAB[x]}이다', vals[x] == top[0]))
+                        cands.append((key, f'{what} 구간은 {LAB[x]}이다', vals[x] == top[0], ev + ' ' + ', '.join(f'{LAB[g]} {vals[g]:.2f}' for g in range(4))))
             keys = sorted({c[0] for c in cands})
             if len(keys) < 4:
                 continue
@@ -486,14 +487,14 @@ class Gen:
             break
         else:
             raise RuntimeError('transition')
-        texts, truth = [p[1] for p in pick], [p[2] for p in pick]
+        texts, truth, evid = [p[1] for p in pick], [p[2] for p in pick], [p[3] for p in pick]
         q = ('그래프는 어느 나라의 인구 변천 과정을 나타낸 것이다. (가)~(라) 구간에 대한 설명으로 옳은 것만을 <보기>에서 있는 대로 고른 것은? (단, 인구 증가율은 출생률에서 사망률을 뺀 값이다.)\n\n<보기>\n'
              + '\n'.join(f'{BK[i]}. {x}.' for i, x in enumerate(texts)))
         names = ['고위 정체기(출생률·사망률 모두 높아 인구 증가 정체)', '초기 팽창기(사망률 급감, 출생률 높음 → 증가율 최고)',
                  '후기 팽창기(출생률 급감, 증가율 둔화)', '저위 정체기(출생률·사망률 모두 낮아 인구 증가 정체)']
         ex = ('인구 변천 모형에서 (가)~(라)는 1~4단계 순서다. ' + ' / '.join(f'{LAB[g]} {g + 1}단계 {names[g]}' for g in range(4)) + '.\n'
               + '구간별 평균 출생률·사망률(그래프 높이 0~1): ' + ', '.join(f'{LAB[g]} {mb[g]:.2f}·{md[g]:.2f}' for g in range(4)) + '.\n'
-              + ' / '.join(f'{BK[i]}: ' + ('옳음' if ok else '틀림') for i, ok in enumerate(truth)) + '.')
+              + '\n'.join(f'{BK[i]}: ' + ('옳음' if ok else '틀림') + f' - {evid[i]}.' for i, ok in enumerate(truth)))
         return q, bogi_choices(rng, truth, t), ex, 7, dict(type='transition', birth=b, death=d)
 
     # ── 인구 피라미드(그림 읽기) ──
@@ -526,37 +527,41 @@ class Gen:
         names = list(pairs[(self.n - 1 + 3 * self.tries) % len(pairs)])
         self.tries += 1
         rng.shuffle(names)
-        for _ in range(300):
+        for _ in range(40):
             arrs = []
             for nm in names:
                 a = [v * (1 + rng.uniform(-.05, .05)) for v in self.SHAPES[nm]]
                 tot = sum(a)
                 arrs.append([round(v * 100 / tot, 2) for v in a])
             st = [self.pyr_stats(a) for a in arrs]
-            diff = lambda x, y: abs(x - y) / min(x, y) >= .15  # 상대 차이 15% 이상일 때만 문장으로 쓴다
+            MIN = (5, 5, 5, 20, 8)  # 지표별 최소 절대 차이: 비율 5%p, 중위 연령 5세, 노령화 지수 20, 총부양비 8
+            diff = lambda x, y, i: abs(x - y) >= MIN[i] and abs(x - y) / min(x, y) >= .15  # 절대 차이와 상대 차이 15%를 둘 다 만족할 때만 문장으로 쓴다
             cands = []
             for key, idx, nm in (('young', 0, '유소년층 인구 비율'), ('old', 1, '노년층 인구 비율'), ('med', 2, '중위 연령'), ('aging', 3, '노령화 지수'), ('dep', 4, '총부양비')):
                 for x, y in ((0, 1), (1, 0)):
-                    if diff(st[x][idx], st[y][idx]):
+                    if diff(st[x][idx], st[y][idx], idx):
                         cands.append((key, f'{LAB[x]}는 {LAB[y]}보다 {nm}{"이" if (ord(nm[-1]) - 0xAC00) % 28 else "가"} 높다', st[x][idx] > st[y][idx]))
             for x in (0, 1):
-                if diff(st[x][0], st[x][1]):
+                if diff(st[x][0], st[x][1], 0):
                     cands.append(('yo', f'{LAB[x]}는 노년층 인구 비율이 유소년층 인구 비율보다 높다', st[x][1] > st[x][0]))
-                if diff(st[x][3], 100):
+                if diff(st[x][3], 100, 3):
                     cands.append(('100', f'{LAB[x]}의 노령화 지수는 100보다 크다', st[x][3] > 100))
             keys = sorted({c[0] for c in cands})
             if len(keys) < 4:
                 continue
             ok = False
             for _ in range(60):
-                pick = [rng.choice([c for c in cands if c[0] == kk]) for kk in rng.sample(keys, 4)]
+                ks = rng.sample(keys, 4)
+                if 'yo' in ks and '100' in ks:  # 두 보기는 같은 사실(노년>유소년 = 노령화 지수>100)
+                    continue
+                pick = [rng.choice([c for c in cands if c[0] == kk]) for kk in ks]
                 if 1 <= sum(p[2] for p in pick) <= 3:
                     ok = True
                     break
             if ok:
                 break
         else:
-            raise RuntimeError('pyramid')
+            raise Retry('pyramid')  # 이 유형 짝으로는 읽을 만한 보기가 모자란다: build가 다음 짝으로 다시 부른다
         texts, truth = [p[1] for p in pick], [p[2] for p in pick]
         q = ('그림은 두 나라 (가), (나)의 인구 피라미드이다. 이에 대한 설명으로 옳은 것만을 <보기>에서 있는 대로 고른 것은? (단, 0~14세는 유소년층, 15~64세는 생산 가능 인구, 65세 이상은 노년층이다.)\n\n<보기>\n'
              + '\n'.join(f'{BK[i]}. {x}.' for i, x in enumerate(texts)))
@@ -589,6 +594,15 @@ def check_fig(kind, q, fig):  # 그림 문제 검사: 정답·유형 이름이 �
     has = [w in q['explanation'] for w in FIG_KEYWORDS[kind]]
     assert all(has) if kind in SECRET_NAMES else any(has), q['explanation'][:60]  # 변천·피라미드는 키워드 전부, 나머지는 하나 이상
 
+def fig_key(fig):  # 중복 검사용 그림 구조: 소수 난수는 빼고 정수로 반올림한 값만 쓴다
+    if not fig:
+        return ''
+    if fig['type'] == 'table':
+        return json.dumps(fig, sort_keys=True, ensure_ascii=False)
+    if fig['type'] == 'transition':  # 구간 경계 5곳의 출생률·사망률을 0~5 정수로
+        return str([[round(v * 5) for v in fig[k][::12]] for k in ('birth', 'death')])
+    return str([[round(v) for v in p] for p in fig['pops']])  # 피라미드: 연령층별 정수 %
+
 def build(n):
     rng = random.Random(500 + n)
     g = Gen(rng)
@@ -603,12 +617,15 @@ def build(n):
     qs = []
     for kind, t in zip(plan, targets):
         for _ in range(300):
-            if kind in ('tf_bogi', 'tf_one'):
-                q, ch, ex, topic, *fig = getattr(g, kind)(t, topics[len([x for x in qs if x['kind'] in ('tf_bogi', 'tf_one')]) % 12])
-            else:
-                q, ch, ex, topic, *fig = getattr(g, kind)(t)
+            try:
+                if kind in ('tf_bogi', 'tf_one'):
+                    q, ch, ex, topic, *fig = getattr(g, kind)(t, topics[len([x for x in qs if x['kind'] in ('tf_bogi', 'tf_one')]) % 12])
+                else:
+                    q, ch, ex, topic, *fig = getattr(g, kind)(t)
+            except Retry:
+                continue
             fig = fig[0] if fig else None
-            key = q + '|' + '|'.join(sorted(ch)) + '|' + json.dumps(fig, sort_keys=True)
+            key = q + '|' + '|'.join(sorted(ch)) + '|' + fig_key(fig)
             if key not in SEEN and not leaks(q, fig):
                 break
         else:
@@ -629,7 +646,7 @@ def build(n):
 if __name__ == '__main__':
     quizzes = [build(n) for n in range(1, N_SETS + 1)]
     figqs = [q for quiz in quizzes for q in quiz['questions'] if q['figure']]
-    for url, q in zip(figs.render([q['figure'] for q in figqs]), figqs):  # 그림은 한 번에 모아서 렌더링
+    for url, q in zip(figs.render([q['figure'] for q in figqs], 'society_mocks'), figqs):  # 그림은 한 번에 모아서 렌더링
         q['figure'] = url
     for n, quiz in enumerate(quizzes, 1):
         c = Counter(q['answer'] for q in quiz['questions'])

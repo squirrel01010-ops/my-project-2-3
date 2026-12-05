@@ -5,6 +5,7 @@ from collections import Counter
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # python3 -I는 스크립트 폴더를 경로에 넣지 않는다
 import figs
+from society_mocks import check_fig  # 그림 문제 생성 시점 검사(누출·유형 이름·해설 키워드)를 모의고사와 같이 쓴다
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'out')
 os.makedirs(OUT, exist_ok=True)
@@ -285,7 +286,12 @@ Q('''그래프는 어느 나라의 인구 변천 과정을 나타낸 것이다. 
 ㄷ. (다)는 출생률이 높게 유지되는 가운데 사망률이 급격히 감소하는 구간이다.
 ㄹ. (라)는 (가)보다 출생률과 사망률이 모두 낮다.''',
   'ㄱ, ㄴ, ㄹ', A2 + A3,
-  '3단계(저위팽창, 감산소사)는 출생률이 급격히 감소하고 사망률이 완만히 감소하여 인구 증가율이 둔화되는 단계다. ㄷ은 2단계의 설명이다.',
+  '인구 변천 모형에서 (가)~(라)는 1~4단계(고위 정체기, 초기 팽창기, 후기 팽창기, 저위 정체기)다. '
+  f'구간별 평균 출생률·사망률(그래프 높이 0~1): (가) {_mean(TB, 0):.2f}·{_mean(TD, 0):.2f}, (나) {_mean(TB, 1):.2f}·{_mean(TD, 1):.2f}, (다) {_mean(TB, 2):.2f}·{_mean(TD, 2):.2f}, (라) {_mean(TB, 3):.2f}·{_mean(TD, 3):.2f}.\n'
+  f'ㄱ 옳음: 인구 증가율(출생률-사망률)은 (가) {_rate[0]:.2f}로 낮고 사망률이 급감하는 (나)에서 {_rate[1]:.2f}로 커져 (가)가 (나)보다 낮다.\n'
+  f'ㄴ 옳음: (나)는 출생률이 높게 유지되는 가운데 사망률이 {_ddrop[1]:.2f}만큼 급격히 낮아져 인구 증가율이 가장 높다.\n'
+  f'ㄷ 틀림: (다)에서 급격히 감소하는 것은 사망률({_ddrop[2]:.2f})이 아니라 출생률({_bdrop[2]:.2f})이다. 사망률이 급감하는 구간은 (나)다.\n'
+  f'ㄹ 옳음: (라)는 출생률·사망률이 모두 낮은 저위 정체기로, (가)의 {_mean(TB, 0):.2f}·{_mean(TD, 0):.2f}보다 낮은 {_mean(TB, 3):.2f}·{_mean(TD, 3):.2f}이다.',
   '작년 22번(인구 변천 모형) 유형 / 프린트 54쪽 자료 분석 1',
   dict(type='transition', birth=TB, death=TD))
 
@@ -308,24 +314,45 @@ Q('''세계의 인구 이동과 그 영향에 대한 설명으로 옳은 것만�
   '작년 20·23번(인구 이동) 유형 / 프린트 57쪽 세계 인구 이동, 자료 분석 3')
 
 # --- 정답 위치 1~5를 5개씩 고르게 배치 ---
+# (가)~(마) 선지는 순서를 지키므로 정답 위치가 정해진다. 그 위치를 먼저 세고 나머지 문제의 목표 위치로 5개씩을 맞춘다.
+ordered = lambda q: q['correct'].startswith('(') and q['correct'][1] in '가나다라마'
+while True:
+    pre = {}
+    for i, q in enumerate(QS):
+        if ordered(q):
+            wrong = [w for w in q['wrongs'] if w != q['correct']]
+            rng.shuffle(wrong)
+            pre[i] = sorted(wrong[:4] + [q['correct']])
+    fixed = Counter(ch.index(QS[i]['correct']) for i, ch in pre.items())
+    if all(v <= 5 for v in fixed.values()):
+        break
 targets = [i for i in range(5) for _ in range(5)]
+for pos, n in fixed.items():
+    for _ in range(n):
+        targets.remove(pos)
 rng.shuffle(targets)
 out = []
-for q, t in zip(QS, targets):
-    wrong = [w for w in q['wrongs'] if w != q['correct']]
-    rng.shuffle(wrong)
-    ch = wrong[:4]
-    assert len(ch) == 4, q['question'][:30]
-    if q['correct'].startswith('(') and q['correct'][1] in '가나다라마':  # (가)~(마) 선지는 순서를 지킨다
-        ch = sorted(ch + [q['correct']])
+for i, q in enumerate(QS):
+    if i in pre:
+        ch = pre[i]
         t = ch.index(q['correct'])
     else:
+        wrong = [w for w in q['wrongs'] if w != q['correct']]
+        rng.shuffle(wrong)
+        ch = wrong[:4]
+        assert len(ch) == 4, q['question'][:30]
+        t = targets.pop()
         ch.insert(t, q['correct'])
     assert len(set(ch)) == 5
     out.append(dict(question=q['question'], choices=ch, answer=t + 1, explanation=q['explanation'], basis=q['basis'], figure=q['fig']))
 assert len(out) == 25, len(out)
+KIND = {6: 'opp', 12: 'comp_max', 13: 'comp_max', 23: 'transition', 24: 'dep'}  # 그림 문제 번호 -> 검사 종류
+assert {i + 1 for i, q in enumerate(out) if q['figure']} == set(KIND), '그림 문제 번호가 바뀜'
+for n, kind in KIND.items():
+    check_fig(kind, out[n - 1], out[n - 1]['figure'])
+assert sorted(Counter(q['answer'] for q in out).values()) == [5] * 5, Counter(q['answer'] for q in out)
 figq = [q for q in out if q['figure']]
-for q, url in zip(figq, figs.render([q['figure'] for q in figq])):  # 그림은 한 번에 모아서 렌더링
+for q, url in zip(figq, figs.render([q['figure'] for q in figq], 'society_set')):  # 그림은 한 번에 모아서 렌더링
     q['figure'] = url
 print('정답 분포:', sorted(Counter(q['answer'] for q in out).items()))
 
@@ -338,5 +365,5 @@ quiz = dict(
     ),
     questions=out,
 )
-json.dump(quiz, open(os.path.join(OUT, 'society_set.json'), 'w'), ensure_ascii=False)
+json.dump(quiz, open(os.path.join(OUT, 'society_set.json'), 'w', encoding='utf-8'), ensure_ascii=False)
 print('saved', len(out))

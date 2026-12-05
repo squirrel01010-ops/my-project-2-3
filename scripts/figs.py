@@ -1,10 +1,10 @@
 """그림 데이터(dict) 목록 -> JPEG data URL 목록. 표(table), 인구 변천 곡선(transition), 인구 피라미드(pyramid).
 SVG를 HTML 하나에 모아 Playwright(chromium)로 한 번에 찍고 Pillow로 JPEG로 바꾼다. 폰 가독성: viewBox 폭 400, 글자 15 이상."""
-import base64, io, os, subprocess
+import base64, io, os, subprocess, sys
 from xml.sax.saxutils import escape
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-FIG_DIR = os.path.join(HERE, 'out', 'fig')
+FIG_ROOT = os.path.join(HERE, 'out', 'fig')  # 생성기마다 FIG_ROOT/<스크립트 이름>/ 폴더를 따로 쓴다
 W = 400
 FONT = "'Noto Sans CJK KR','Noto Sans KR','WenQuanYi Zen Hei',sans-serif"
 
@@ -112,21 +112,30 @@ def svg_pyramid(f):
 
 DRAW = {'table': svg_table, 'transition': svg_transition, 'pyramid': svg_pyramid}
 
-def render(specs):
+def has_korean_font():
+    try:
+        return bool(subprocess.run(['fc-list', ':lang=ko'], capture_output=True, text=True).stdout.strip())
+    except OSError:  # fc-list가 없는 환경
+        return False
+
+def render(specs, workdir):  # workdir: 이 생성기 전용 폴더 이름(예: 'society_mocks')
+    fig_dir = os.path.join(FIG_ROOT, workdir)
     svgs = []
     for sp in specs:
         w, h, body = DRAW[sp['type']](sp)
         svgs.append(f'<svg id="f{len(svgs)}" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" font-family="{FONT}" fill="#000">'
                     f'<rect x="0" y="0" width="{w}" height="{h}" fill="#fff"/>{body}</svg>')
-    os.makedirs(FIG_DIR, exist_ok=True)
-    with open(os.path.join(FIG_DIR, 'figs.html'), 'w', encoding='utf-8') as fh:
+    os.makedirs(fig_dir, exist_ok=True)
+    with open(os.path.join(fig_dir, 'figs.html'), 'w', encoding='utf-8') as fh:
         fh.write('<!doctype html><meta charset="utf-8"><body style="margin:0;background:#fff">'
                  + ''.join(f'<div style="margin:0 0 8px">{x}</div>' for x in svgs).replace('<svg', '<svg style="display:block"') + '</body>')
-    subprocess.run(['node', os.path.join(HERE, 'shot.cjs'), FIG_DIR, str(len(svgs))], check=True, cwd=FIG_DIR)
+    subprocess.run(['node', os.path.join(HERE, 'shot.cjs'), fig_dir, str(len(svgs))], check=True, cwd=fig_dir)
+    if not has_korean_font():
+        print('경고: 한글 글꼴이 없어 그림의 글자가 □로 찍혔을 수 있습니다(fc-list :lang=ko 결과 없음). Noto Sans CJK KR 등을 설치하세요.', file=sys.stderr)
     from PIL import Image
     out = []
     for i in range(len(svgs)):
-        im = Image.open(os.path.join(FIG_DIR, f'f{i}.png')).convert('RGBA')
+        im = Image.open(os.path.join(fig_dir, f'f{i}.png')).convert('RGBA')
         bg = Image.new('RGB', im.size, 'white')
         bg.paste(im, mask=im.split()[3])
         buf = io.BytesIO()

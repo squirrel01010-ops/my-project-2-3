@@ -8,6 +8,7 @@ const mocks = Array.from({ length: 10 }, (_, i) => `society_mock${i + 1}.json`);
 const all = [...mocks, 'society_set.json'];
 const load = (f) => (fs.existsSync(new URL(f, OUT)) ? JSON.parse(fs.readFileSync(new URL(f, OUT), 'utf8')) : null);
 const data = Object.fromEntries(all.map((f) => [f, load(f)]));
+if (all.some((f) => !data[f])) console.log('결과 JSON 없음: python3 -I scripts/society_mocks.py 로 먼저 생성하세요');
 const raw = (f) => fs.readFileSync(new URL(f, OUT), 'utf8');
 
 // 파일이 없으면 건너뛰고, 있으면 fn(quiz)를 실행한다.
@@ -21,8 +22,10 @@ function each(name, files, fn) {
 }
 const isMock = (f) => f !== 'society_set.json';
 const figs = (quiz) => quiz.questions.map((x, i) => [x, i + 1]).filter(([x]) => x.figure);
-const stem = (x) => x.question.split('<보기>')[0];
-const bogi = (x) => (x.question.includes('<보기>') ? x.question.split('<보기>')[1] : '');
+// 발문에도 '<보기>에서'가 나오므로, 줄바꿈이 앞뒤에 있는 표지로 발문과 <보기> 본문을 나눈다.
+const MARK = '\n<보기>\n';
+const stem = (x) => x.question.split(MARK)[0];
+const bogi = (x) => (x.question.includes(MARK) ? x.question.split(MARK).slice(1).join(MARK) : '');
 
 each('validateQuiz 통과', all, (q) => assert.equal(validateQuiz(q), null));
 
@@ -93,7 +96,7 @@ each('인구 변천·피라미드 문제에 단계·유형 이름 없음', all, 
     assert.ok(!STAGE_TYPE.test(t), `${n}번: ${t.match(STAGE_TYPE)?.[0]}`);
   }
 });
-each('인구 그림 문제가 최소 1개 검사됨', mocks, (q) => {
+each('인구 그림 문제(변천·피라미드)가 2개 이상 검사됨', mocks, (q) => {
   assert.ok(figs(q).filter(([x]) => POP.test(stem(x))).length >= 2, '변천·피라미드 문제를 못 찾음');
 });
 
