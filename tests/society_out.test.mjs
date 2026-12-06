@@ -5,7 +5,8 @@ import { validateQuiz } from '../src/validate.js';
 
 const OUT = new URL('../scripts/out/', import.meta.url);
 const mocks = Array.from({ length: 10 }, (_, i) => `society_mock${i + 1}.json`);
-const all = [...mocks, 'society_set.json'];
+const mocks2 = Array.from({ length: 10 }, (_, i) => `society_mock${i + 11}.json`); // 11~20회: society_mocks2.py
+const all = [...mocks, ...mocks2, 'society_set.json'];
 const load = (f) => (fs.existsSync(new URL(f, OUT)) ? JSON.parse(fs.readFileSync(new URL(f, OUT), 'utf8')) : null);
 const data = Object.fromEntries(all.map((f) => [f, load(f)]));
 if (all.some((f) => !data[f])) console.log('결과 JSON 없음: python3 -I scripts/society_mocks.py 로 먼저 생성하세요');
@@ -30,7 +31,7 @@ const bogi = (x) => (x.question.includes(MARK) ? x.question.split(MARK).slice(1)
 each('validateQuiz 통과', all, (q) => assert.equal(validateQuiz(q), null));
 
 // 석유·석탄·천연가스 생산·소비·수출·수입 암기 문항: 회차마다 1개 이상, 조사 표기가 깨지지 않아야 한다.
-each('에너지 암기 문항이 1개 이상, 조사 "을(를)" 같은 자리표시 없음', mocks, (q) => {
+each('에너지 암기 문항이 1개 이상, 조사 "을(를)" 같은 자리표시 없음', [...mocks, ...mocks2], (q) => {
   const en = q.questions.filter((x) => x.question.includes('(BP, 2022 자료 기준)'));
   assert.ok(en.length >= 1);
   for (const x of en) assert.ok(!/을\(를\)|은\(는\)|이\(가\)/.test(x.question + x.choices.join('')), x.question);
@@ -72,10 +73,11 @@ each('보기 5개가 서로 다름', all, (q) => {
   });
 });
 
-test('10개 모의고사 전체에서 같은 문제 없음', (t) => {
-  if (mocks.some((f) => !data[f])) return t.skip('결과 파일 없음');
+test('20개 모의고사 전체에서 같은 문제 없음', (t) => {
+  const both = [...mocks, ...mocks2];
+  if (both.some((f) => !data[f])) return t.skip('결과 파일 없음');
   const seen = new Map();
-  for (const f of mocks) {
+  for (const f of both) {
     data[f].questions.forEach((x, i) => {
       const key = JSON.stringify([x.question, x.choices]); // 발문+<보기>+보기만. 그림이 달라도 같은 문제로 본다
       assert.ok(!seen.has(key), `${f} ${i + 1}번이 ${seen.get(key)}와 같음`);
@@ -118,7 +120,7 @@ each('인구 그림 문제(변천·피라미드)가 2개 이상 검사됨', mock
 });
 
 each('그림 문제 해설에 단원 키워드', all, (q) => {
-  for (const [x, n] of figs(q)) assert.match(x.explanation, /기회비용|순편익|비교 우위|부양비|노령화|인구 변천 모형|인구 피라미드/, `${n}번`);
+  for (const [x, n] of figs(q)) assert.match(x.explanation, /기회비용|순편익|비교 우위|부양비|노령화|인구 변천 모형|인구 피라미드|세계 도시|환율/, `${n}번`);
 });
 
 test('음성: figure가 외부 URL이면 검증 실패', (t) => {
@@ -127,4 +129,29 @@ test('음성: figure가 외부 URL이면 검증 실패', (t) => {
   const c = structuredClone(q);
   c.questions.find((x) => x.figure).figure = 'https://x.example/a.png';
   assert.equal(typeof validateQuiz(c), 'string');
+});
+
+// 11~20회: 국제 문제 비중, 비교 우위·합리적 선택 축소, 회차마다 다른 유형 구성
+const INTL = /세계화|다국적|세계 도시|국제 사회|국제 분쟁|국제 무역|국제 분업|평화|폭력|현실주의|이상주의|자유 무역|보호 무역|환율/;
+const COMP = /비교 우위|기회비용|순편익/;
+each('25문제, 그림 5개, 비교 우위·합리적 선택 문제 1개 이하', mocks2, (q) => {
+  assert.equal(q.questions.length, 25);
+  assert.equal(figs(q).length, 5);
+  const comp = q.questions.filter((x) => COMP.test(stem(x)) && !/(BP, 2022|<보기>)/.test(stem(x)) || (x.figure && COMP.test(x.explanation)));
+  assert.ok(comp.length <= 1, `비교 우위·기회비용 문제 ${comp.length}개`);
+});
+each('국제 문제가 9개 이상', mocks2, (q) => {
+  const n = q.questions.filter((x) => INTL.test(x.question + x.explanation)).length;
+  assert.ok(n >= 9, `국제 문제 ${n}개`);
+});
+test('11~20회는 회차마다 문제 유형 구성이 다름(같은 구성이 반복되지 않음)', (t) => {
+  if (mocks2.some((f) => !data[f])) return t.skip('결과 파일 없음');
+  const sig = (q) => q.questions.map((x) => (x.figure ? 'F' : '') + x.question.split('\n')[0].slice(0, 8)).sort().join('|');
+  const sigs = mocks2.map((f) => sig(data[f]));
+  assert.equal(new Set(sigs).size, sigs.length);
+  // 회차마다 새 유형(행위 주체·폭력·갑을 입장·공간적 분업·세계 도시 표)이 고르게 퍼져야 한다
+  for (const w of ['세계 도시 경쟁력', '갑, 을의 입장', '공간적 분업', '행위 주체', '폭력']) {
+    const k = mocks2.filter((f) => data[f].questions.some((x) => x.question.includes(w))).length;
+    assert.ok(k >= 3 && k <= 10, `${w}: ${k}개 회차`);
+  }
 });
