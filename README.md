@@ -10,3 +10,5 @@ https://exam-prep.ststst.workers.dev — 학생은 바로 문제 풀기, 맨 아
 - 배포: `npm run deploy`, 테스트: `npm test`
 
 - 통합사회2 문제: `python3 scripts/society_set.py`(작년 기출 반영 25문제), `python3 scripts/society_mocks.py`(실전 모의고사 10세트) → `scripts/out/*.json`을 `/api/quizzes`에 POST (그림 생성에 Playwright(chromium)와 Pillow가 필요함)
+
+- 응시 통계: 처음 끝까지 푼 결과를 익명으로 서버에 모아(시험당 최대 100명) 전체 평균과 문제별 오답률을 보여 준다. 응시 3명 미만이면 숨기고, 시험을 지우면 통계도 지워진다.

@@ -1,4 +1,5 @@
-import { validateQuiz } from './validate.js';
+import { validateQuiz, validateResult } from './validate.js';
+import { submitResult, getStats, deleteResults } from './stats.js';
 import index from '../public/index.html';
 import admin from '../public/admin.js';
 import css from '../public/style.css';
@@ -41,6 +42,18 @@ async function callGemini(env, body) {
   return { error: { message: 'Gemini가 지금 너무 바빠요. 잠시 후 다시 해 주세요. (' + last + ')' } };
 }
 
+// Public stats cache per quiz id for 60s (caches.default does not work on *.workers.dev); one per isolate is fine here.
+const statsCache = new Map();
+const STATS_TTL = 60_000;
+const MAX_BODY = 1000;
+
+// Quiz existence and question count come from KV metadata only; the quiz JSON (up to 20MB) is never parsed.
+async function quizCount(env, id) {
+  const { value, metadata } = await env.QUIZZES.getWithMetadata('quiz:' + id, { type: 'stream' });
+  await value?.cancel();
+  return value ? Number(metadata?.count) || 0 : null;
+}
+
 const isAdmin = (req, env) => !!env.ADMIN_PASSWORD && req.headers.get('x-admin-password') === env.ADMIN_PASSWORD;
 
 export default {
@@ -68,6 +81,37 @@ export default {
       }).catch(() => {}));
       // event-stream so Cloudflare neither compresses nor buffers the keepalive spaces (otherwise it times out with 524 after 100s)
       return new Response(readable, { headers: { 'content-type': 'text/event-stream; charset=utf-8', 'cache-control': 'no-cache, no-transform' } });
+    }
+
+    const rm = pathname.match(/^\/api\/results\/([0-9a-f-]{36})$/);
+    if (rm) {
+      if (req.method !== 'POST') return json({ error: 'method not allowed' }, 405);
+      const id = rm[1];
+      const tooBig = () => json({ error: '데이터가 너무 커요' }, 413);
+      if (Number(req.headers.get('content-length')) > MAX_BODY) return tooBig();
+      const text = await req.text();
+      if (text.length > MAX_BODY) return tooBig();
+      let body;
+      try { body = JSON.parse(text); } catch { return json({ error: '잘못된 데이터예요' }, 400); }
+      const n = await quizCount(env, id);
+      if (n === null) return json({ error: '없는 시험이에요' }, 404);
+      const err = validateResult(body, n);
+      if (err) return json({ error: err }, 400);
+      const { status } = await submitResult(env.QUIZZES, id, n, body);
+      if (status === 201) statsCache.delete(id);
+      if (status === 429) return json({ error: '이 시험은 더 이상 결과를 받지 않아요' }, 429);
+      return json({ ok: true }, status);
+    }
+    const sm = pathname.match(/^\/api\/stats\/([0-9a-f-]{36})$/);
+    if (sm) {
+      if (req.method !== 'GET') return json({ error: 'method not allowed' }, 405);
+      const id = sm[1];
+      const hit = statsCache.get(id);
+      if (hit && Date.now() - hit.at < STATS_TTL) return json(hit.body);
+      const exists = (await quizCount(env, id)) !== null;
+      const body = await getStats(env.QUIZZES, id, exists);
+      if (exists) statsCache.set(id, { at: Date.now(), body }); // only real quiz ids, so the Map cannot be filled with junk
+      return json(body);
     }
 
     const m = pathname.match(/^\/api\/quizzes(?:\/([0-9a-f-]{36}))?$/);
@@ -101,6 +145,8 @@ export default {
     }
     if (req.method === 'DELETE' && id) {
       await env.QUIZZES.delete('quiz:' + id);
+      statsCache.delete(id);
+      ctx.waitUntil(deleteResults(env.QUIZZES, id));
       return json({ ok: true });
     }
     return json({ error: 'method not allowed' }, 405);

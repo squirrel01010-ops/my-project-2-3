@@ -221,7 +221,7 @@ async function loadQuizzes() {
     $('#quizList').replaceChildren(...(list.length ? list.map((q) => el('div', { className: 'list-item' },
       el('div', {}, el('div', { textContent: q.title }), el('div', { className: 'muted', textContent: `${q.subject} · ${q.count}문제 · ${q.createdAt.slice(0, 10)}` })),
       el('button', { className: 'danger', textContent: '삭제', onclick: async () => {
-        if (!confirm(`"${q.title}"을(를) 삭제할까요? 동생들도 더 이상 못 풀어요.`)) return;
+        if (!confirm(`"${q.title}"을(를) 삭제할까요? 동생들도 더 이상 못 풀어요. 응시 통계도 함께 지워져요.`)) return;
         try { await api('/api/quizzes/' + q.id, { method: 'DELETE', headers: { ...pwHeader() } }); loadQuizzes(); } catch (e) { alert(e.message); }
       } }))) : ['아직 없어요']));
   } catch (e) {

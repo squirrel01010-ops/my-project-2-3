@@ -258,9 +258,9 @@ async function wrongQuiz() {
   };
 }
 
-// 기록 초기화: only these keys; never localStorage.clear() (other keys such as sent:/cid must survive)
+// 기록 초기화: only these keys; never localStorage.clear() (the cid key must survive)
 function resetAll() {
-  if (!confirm('이 폰에 저장된 첫 점수, 풀이 기록, 오답 노트, 약점 통계가 모두 지워져요. 서버에는 기록이 없어요. 계속할까요?')) return;
+  if (!confirm('이 폰에 저장된 첫 점수, 풀이 기록, 오답 노트, 약점 통계가 모두 지워져요. 서버에 이미 보낸 익명 결과는 지워지지 않아요. 계속할까요?')) return;
   try {
     Object.keys(localStorage).filter((k) => k.startsWith('ans:') || k.startsWith('first:') || k === 'wrong' || k === 'stats2')
       .forEach((k) => localStorage.removeItem(k));
@@ -291,7 +291,8 @@ async function showList() {
       el('div', { className: 'card' }, el('h2', { textContent: `오답 노트 (${wrongKeys().length}문제)` }),
         wrongKeys().length ? el('a', { className: 'btn', href: '#wrong', textContent: '틀린 문제 모두 다시 풀기' }) : el('p', { className: 'muted', textContent: '틀린 문제가 여기 모여요.' })),
       el('p', { className: 'muted' }, el('a', { href: '#admin', textContent: '관리자' })),
-      el('p', {}, el('button', { className: 'danger', textContent: '이 폰의 모든 기록 초기화', onclick: resetAll }))));
+      el('p', {}, el('button', { className: 'danger', textContent: '이 폰의 모든 기록 초기화', onclick: resetAll })),
+      el('p', { className: 'muted', textContent: '서버에 이미 보낸 익명 결과는 초기화해도 지워지지 않아요.' })));
   } catch (e) {
     view.lastChild.replaceWith(el('p', { className: 'error', textContent: e.message }));
   }
@@ -338,7 +339,8 @@ function grade() {
   nav.hidden = true;
   const wrong = order.filter((i) => answers[i] !== quiz.questions[i].answer);
   const score = order.length - wrong.length;
-  if (quiz.id !== 'wrong' && order.length === quiz.questions.length && !store.get('first:' + quiz.id)) {
+  const firstRun = quiz.id !== 'wrong' && order.length === quiz.questions.length && !store.get('first:' + quiz.id); // must be read before first: is saved
+  if (firstRun) {
     store.set('first:' + quiz.id, { score, total: order.length, at: new Date().toISOString() });
   }
   const notes = new Set(wrongKeys());
@@ -355,10 +357,17 @@ function grade() {
   }
   store.set('stats2', stats);
   const first = store.get('first:' + quiz.id);
+  const stat = quiz.id === 'wrong' ? null : {
+    line: el('p', { className: 'muted' }),
+    rates: quiz.questions.map(() => el('span', { className: 'muted' })),
+    ok: quiz.questions.map((q, i) => answers[i] === q.answer), // a blank answer counts as wrong
+  };
   view.replaceChildren(
     el('div', { className: 'card' },
       el('div', { className: 'score', textContent: `${score} / ${order.length}` }),
       el('p', { className: 'muted', textContent: `${Math.round((score / order.length) * 100)}점 (100점 환산)${first ? ` · 첫 점수 ${first.score}/${first.total}` : ''}` }),
+      stat?.line,
+      stat ? el('p', { className: 'muted', textContent: '처음 끝까지 푼 결과는 이름 없이 익명으로 전체 평균에 들어가요.' }) : null,
       el('div', { className: 'row' },
         wrong.length ? el('button', { textContent: `틀린 ${wrong.length}문제 다시 풀기`, onclick: () => {
           wrong.forEach((i) => (answers[i] = null));
@@ -375,7 +384,7 @@ function grade() {
     ...order.map((i) => {
       const q = quiz.questions[i], ok = answers[i] === q.answer;
       return renderMath(el('div', { className: 'card' },
-        el('div', { className: 'row' }, el('b', { textContent: `${i + 1}번` }), q.from ? el('span', { className: 'muted', textContent: q.from }) : null, el('span', { className: 'tag ' + (ok ? 'ok' : 'bad'), textContent: ok ? '정답' : answers[i] ? '오답' : '안 풂' })),
+        el('div', { className: 'row' }, el('b', { textContent: `${i + 1}번` }), q.from ? el('span', { className: 'muted', textContent: q.from }) : null, el('span', { className: 'tag ' + (ok ? 'ok' : 'bad'), textContent: ok ? '정답' : answers[i] ? '오답' : '안 풂' }), stat?.rates[i]),
         q.figure ? el('img', { className: 'q-fig', src: q.figure, alt: '<자료>' }) : null,
         el('div', { className: 'q-text', textContent: q.question }),
         ...q.choices.map((c, j) => el('div', {
@@ -386,6 +395,30 @@ function grade() {
     }),
   );
   scrollTo(0, 0);
+  if (stat) sendAndShowStats(quiz.id, firstRun && stat.ok, stat, first);
+}
+
+// Runs after the score screen is drawn. Posts the first full run once (one retry after 2s), then shows the totals. Never throws.
+async function sendAndShowStats(id, ok, stat, first) {
+  try {
+    if (ok) {
+      let cid = store.get('cid');
+      if (!cid) { store.set('cid', crypto.randomUUID()); cid = store.get('cid'); }
+      if (cid) { // no cid = storage is blocked, so the same phone could be counted again: do not send
+        const send = () => api('/api/results/' + id, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ cid, ok }) });
+        try { await send(); } catch { await new Promise((r) => setTimeout(r, 2000)); await send(); }
+      }
+    }
+  } catch {}
+  try {
+    const s = await api('/api/stats/' + id), n = Number(s.n);
+    if (!(n >= 3)) { stat.line.textContent = `아직 응시 수가 적어요 (${n || 0}명)`; return; }
+    const total = Number(s.total);
+    stat.line.textContent = `${first ? `내 첫 점수 ${first.score} / ${first.total} · ` : ''}전체 평균 ${Number(s.avg)} / ${total} (${Number(s.avg100)}점) · ${n}명 응시`;
+    stat.rates.forEach((span, i) => { span.textContent = `오답률 ${Math.round(Number(s.wrong[i]) / n * 100)}%`; });
+  } catch {
+    stat.line.textContent = '전체 통계를 불러오지 못했어요';
+  }
 }
 </script>
 </body>

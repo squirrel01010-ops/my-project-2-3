@@ -9,7 +9,7 @@ tools: Read, Edit, Write, Grep, Glob, Bash
 
 ## 테스트 방식
 - 단위 테스트: `tests/*.test.mjs`, 실행 `npm test` (`node --test tests/*.test.mjs`). 순수 함수(`src/validate.js`, 생성 스크립트의 계산 부분)는 입력과 기대값을 직접 쓴다.
-- Worker API: `npm run dev`를 백그라운드로 띄우고(`.dev.vars`가 필요하지만 그 내용은 읽거나 출력하지 않는다) `curl`로 `/api/quizzes`, `/api/auth`, `/api/generate`의 인증 실패(401)와 정상 응답을 확인한다. 끝나면 `pkill -f "wrangler dev"`로 정리한다.
+- Worker API: `npm run dev`를 백그라운드로 띄우고(`.dev.vars`가 필요하지만 그 내용은 읽거나 출력하지 않는다) `curl`로 `/api/quizzes`, `/api/auth`, `/api/generate`의 인증 실패(401)와 정상 응답, 공개 `/api/results/<id>`(POST: 400·404·405·413·429)와 `/api/stats/<id>`(GET)를 확인한다. 끝나면 `pkill -f "wrangler dev"`로 정리한다.
 - 화면: Playwright(`require('playwright')`, 이미 설치됨)로 폰 크기(390×844)에서 확인한다. 스크립트는 scratchpad에 두고 저장소에는 넣지 않는다. 외부 접속(Gemini)은 `page.route`로 막고 가짜 응답을 쓴다.
 - 문제 생성 스크립트 검증: 한 세트에 25문제, 정답 번호 1~5가 5개씩, 보기 5개가 모두 다름, 세트 사이에 같은 문제 없음을 코드로 확인한다.
 

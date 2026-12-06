@@ -15,9 +15,9 @@ tools: Read, Grep, Glob, Bash
 
 ## 확인 방법 (재감사)
 1. **비밀 키**: `git diff`와 추적 중인 파일에서 `AQ.`, `AIza`, `ADMIN_PASSWORD=`, 4자리 비밀번호 상수, `x-goog-api-key`가 `public/`이나 커밋에 들어갔는지 `grep`한다. `git ls-files`에 `.dev.vars`가 없는지 본다.
-2. **관리자 경로**: `src/worker.js`에서 `/api/generate`와 POST/DELETE가 `isAdmin` 뒤에 있는지 확인한다.
-3. **검증**: 저장 경로가 `validateQuiz`를 거치는지, 검증이 약해지지 않았는지 확인한다.
-4. **사용자 데이터**: `fetch`/`api(`로 학생 기록(`first:`, `wrong`, `stats2`, `ans:`)을 서버에 보내는 코드가 없는지 본다.
+2. **관리자 경로**: `src/worker.js`에서 `/api/generate`와 POST/DELETE가 `isAdmin` 뒤에 있는지 확인한다. 예외는 공개 `POST /api/results/<id>` 하나뿐이며, `validateResult`·본문 1000자 제한·존재하는 시험만·서버가 계산한 키·시험당 100개 상한을 확인한다.
+3. **검증**: 저장 경로가 `validateQuiz`(공개 결과는 `validateResult`)를 거치는지, 검증이 약해지지 않았는지 확인한다.
+4. **사용자 데이터**: `fetch`/`api(`로 학생 기록(`first:`, `wrong`, `stats2`, `ans:`)을 서버에 보내는 코드가 없는지 본다(예외: 처음 끝까지 푼 결과의 익명 집계 `{cid, ok}`만 `POST /api/results/<id>`로 간다. `console.*`, `[observability]`, 응답에 요청 내용이 없는지도 본다).
 5. **XSS**: 외부·생성 문자열이 `innerHTML`, `insertAdjacentHTML`, `outerHTML`로 들어가는 곳이 없는지 본다.
 6. **저작권**: 새로 추가된 파일 중 시험지·프린트 사진(`*.jpg|png|jpeg`)이나 PDF가 있는지, 문제 파일이 원문을 통째로 옮긴 것은 아닌지 본다. 학교 시험지에서 옮긴 사료·표 인용이 문제당 짧은 범위인지 확인한다.
 7. **배포**: 배포가 포함되면 배포 뒤 사이트 반영 확인 절차가 있는지 본다.

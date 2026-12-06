@@ -11,7 +11,7 @@ const fn = (name) => {
   return html.slice(start, end + 2);
 };
 
-test('no localStorage.clear() anywhere in public/ (other keys such as sent:/cid must survive)', () => {
+test('no localStorage.clear() anywhere in public/ (the cid key must survive)', () => {
   for (const f of ['index.html', 'common.js', 'admin.js']) {
     const code = readFileSync(new URL(`../public/${f}`, import.meta.url), 'utf8').replace(/^\s*\/\/.*$/gm, ''); // a warning comment may mention it
     assert.ok(!/localStorage\s*\.\s*clear\s*\(/.test(code), f);

@@ -19,3 +19,16 @@ export function validateQuiz(q) {
   if (JSON.stringify(q).length > 20_000_000) return '그림이 너무 많아서 저장할 수 없어요';
   return null;
 }
+
+// Checks an anonymous result posted by a student: {cid, ok:[bool × n]}. Returns an error message or null.
+const CID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
+
+export function validateResult(body, n) {
+  if (!body || typeof body !== 'object' || Array.isArray(body)) return '데이터 형식이 잘못됐어요';
+  if (Object.keys(body).sort().join() !== 'cid,ok') return '데이터 형식이 잘못됐어요';
+  if (typeof body.cid !== 'string' || !CID.test(body.cid)) return '기기 번호가 잘못됐어요';
+  if (!Array.isArray(body.ok) || body.ok.length !== n) return '결과 개수가 시험 문제 수와 달라요';
+  // index loop on purpose: every/forEach skip the holes of a sparse array
+  for (let i = 0; i < n; i++) if (typeof body.ok[i] !== 'boolean') return '결과 값이 잘못됐어요';
+  return null;
+}
