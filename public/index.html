@@ -258,6 +258,23 @@ async function wrongQuiz() {
   };
 }
 
+// 기록 초기화: only these keys; never localStorage.clear() (other keys such as sent:/cid must survive)
+function resetAll() {
+  if (!confirm('이 폰에 저장된 첫 점수, 풀이 기록, 오답 노트, 약점 통계가 모두 지워져요. 서버에는 기록이 없어요. 계속할까요?')) return;
+  try {
+    Object.keys(localStorage).filter((k) => k.startsWith('ans:') || k.startsWith('first:') || k === 'wrong' || k === 'stats2')
+      .forEach((k) => localStorage.removeItem(k));
+  } catch {}
+  showList();
+}
+function resetQuiz() {
+  if (!confirm('이 시험의 첫 점수, 풀이 기록이 지워지고 처음부터 다시 시작해요. 이 시험의 오답 노트 항목도 지워져요. 계속할까요?')) return;
+  try { localStorage.removeItem('ans:' + quiz.id); localStorage.removeItem('first:' + quiz.id); } catch {}
+  store.set('wrong', wrongKeys().filter((k) => !k.startsWith(quiz.id + ':')));
+  answers = Array(quiz.questions.length).fill(null);
+  order = quiz.questions.map((_, i) => i); pos = 0; showQuestion();
+}
+
 async function showList() {
   view.replaceChildren(el('h1', { textContent: '시험 대비 예상문제' }), el('p', { className: 'muted', textContent: '불러오는 중…' }));
   try {
@@ -273,7 +290,8 @@ async function showList() {
       weakView(),
       el('div', { className: 'card' }, el('h2', { textContent: `오답 노트 (${wrongKeys().length}문제)` }),
         wrongKeys().length ? el('a', { className: 'btn', href: '#wrong', textContent: '틀린 문제 모두 다시 풀기' }) : el('p', { className: 'muted', textContent: '틀린 문제가 여기 모여요.' })),
-      el('p', { className: 'muted' }, el('a', { href: '#admin', textContent: '관리자' }))));
+      el('p', { className: 'muted' }, el('a', { href: '#admin', textContent: '관리자' })),
+      el('p', {}, el('button', { className: 'danger', textContent: '이 폰의 모든 기록 초기화', onclick: resetAll }))));
   } catch (e) {
     view.lastChild.replaceWith(el('p', { className: 'error', textContent: e.message }));
   }
@@ -352,7 +370,8 @@ function grade() {
           if (quiz.id !== 'wrong') store.set('ans:' + quiz.id, answers);
           order = quiz.questions.map((_, i) => i); pos = 0; showQuestion();
         } }),
-        el('a', { className: 'btn', href: '#', textContent: '목록' }))),
+        el('a', { className: 'btn', href: '#', textContent: '목록' }),
+        quiz.id === 'wrong' ? null : el('button', { className: 'ghost', textContent: '이 시험 기록 지우고 다시 시작', onclick: resetQuiz }))),
     ...order.map((i) => {
       const q = quiz.questions[i], ok = answers[i] === q.answer;
       return renderMath(el('div', { className: 'card' },
