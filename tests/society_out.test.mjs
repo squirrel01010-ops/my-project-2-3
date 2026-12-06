@@ -134,9 +134,9 @@ test('음성: figure가 외부 URL이면 검증 실패', (t) => {
 // 11~20회: 국제 문제 비중, 비교 우위·합리적 선택 축소, 회차마다 다른 유형 구성
 const INTL = /세계화|다국적|세계 도시|국제 사회|국제 분쟁|국제 무역|국제 분업|평화|폭력|현실주의|이상주의|자유 무역|보호 무역|환율/;
 const COMP = /비교 우위|기회비용|순편익/;
-each('25문제, 그림 6개(표·그래프 5개 + 지도 1개), 비교 우위·합리적 선택 문제 1개 이하', mocks2, (q) => {
+each('25문제, 그림 5~6개(표·그래프 + 지도 1개), 비교 우위·합리적 선택 문제 1개 이하', mocks2, (q) => {
   assert.equal(q.questions.length, 25);
-  assert.equal(figs(q).length, 6);
+  assert.ok([5, 6].includes(figs(q).length), `그림 ${figs(q).length}개`);
   const comp = q.questions.filter((x) => COMP.test(stem(x)) && !/(BP, 2022|<보기>)/.test(stem(x)) || (x.figure && COMP.test(x.explanation)));
   assert.ok(comp.length <= 1, `비교 우위·기회비용 문제 ${comp.length}개`);
 });
@@ -166,4 +166,23 @@ mocks2.forEach((f, i) => {
     assert.ok((i + 11) % 2 === 0 ? /분쟁|전쟁|내전/.test(maps[0].question + maps[0].explanation) : maps[0].question.includes('(BP, 2022 자료 기준)'));
     assert.ok(!/지도/.test(data[f].questions.filter((x) => x !== maps[0]).map((x) => x.question).join('')));
   });
+});
+
+// 단원별 문제 수: 1단원 2, 2단원 3, 3단원 3, 4단원 3, 5단원 2, 6단원 5, 7단원 3, 8단원 4 (생성기가 scripts/out/topics2.json 에 단원을 적어 둔다)
+test('11~20회 단원별 문제 수', (t) => {
+  const f = new URL('topics2.json', OUT);
+  if (!fs.existsSync(f)) return t.skip('topics2.json 없음');
+  const T = JSON.parse(fs.readFileSync(f, 'utf8'));
+  for (let n = 11; n <= 20; n++) {
+    const c = {};
+    T[n].forEach((u) => (c[u] = (c[u] || 0) + 1));
+    assert.deepEqual(c, { 1: 2, 2: 3, 3: 3, 4: 3, 5: 2, 6: 5, 7: 3, 8: 4 }, `${n}회`);
+  }
+});
+
+// 59쪽 에너지 자원 특징 문제가 10개 회차 합쳐 여러 번 나옴
+test('11~20회에 자원의 특성·석탄 석유 천연가스 특징 문제가 있음', (t) => {
+  if (mocks2.some((f) => !data[f])) return t.skip('결과 파일 없음');
+  const n = mocks2.flatMap((f) => data[f].questions).filter((x) => /편재성|가변성|유한성|고기 조산대|배사 구조|LNG|내연기관|파이프라인|가채 연수/.test(x.question + x.choices.join('') + x.explanation)).length;
+  assert.ok(n >= 12, `${n}개`);
 });

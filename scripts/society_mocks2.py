@@ -36,6 +36,73 @@ M.TF.extend([
  (6, '칸트가 말한 환대는 이방인이 낯선 땅에 도착했을 때 적으로 간주되지 않는 것이다', '칸트가 말한 환대는 이방인이 낯선 땅에 도착하면 먼저 경계하고 막는 것이다'),
  (6, '세계 시민은 국제 활동과 정책 수립에 참여하여 세계 평화 문제를 해결하는 데 기여할 수 있다', '세계 시민은 국가와 국제기구의 활동을 비판하지 않고 무조건 따라야 한다'),
  (6, '세계 도시에는 대형 금융 기관이 밀집하고 전문화된 생산자 서비스업이 발달한다', '세계 도시에는 소비자 서비스업이 줄어들고 대형 금융 기관이 빠져나간다'),
+ # 프린트 59쪽 자원의 특성·에너지 자원의 종류와 특징
+ (8, '자원은 매장량이 한정되어 있어 언젠가는 고갈되는 유한성이 있다', '자원은 매장량이 무한하여 언제까지나 고갈되지 않는 유한성이 있다'),
+ (8, '자원의 편재성은 특정 자원이 일부 지역에 편중되어 분포하는 특성으로, 자원의 국제 이동이 나타나는 요인이다', '자원의 편재성은 모든 지역에 자원이 고르게 분포하는 특성으로, 자원의 국제 이동이 필요 없게 한다'),
+ (8, '자원의 가변성은 기술적 수준, 경제적 조건, 문화적 배경 등에 따라 자원의 의미와 가치가 달라지는 특성이다', '자원의 가변성은 시대와 장소가 달라져도 자원의 의미와 가치가 변하지 않는 특성이다'),
+ (8, '자원은 자연으로부터 얻을 수 있는 것 중 인간에게 이용 가치가 있고 기술적, 경제적으로 이용 가능한 것이다', '자원은 자연으로부터 얻을 수 있는 모든 것으로, 이용 가능성과는 관계가 없다'),
+ (8, '석유, 석탄, 천연가스는 화석 에너지이고 태양열(광), 풍력은 신재생 에너지이다', '석유, 석탄, 천연가스는 신재생 에너지이고 태양열(광), 풍력은 화석 에너지이다'),
+ (8, '화석 에너지는 생산 지역과 소비 지역이 일치하지 않아 국제 이동량이 많다', '화석 에너지는 생산 지역과 소비 지역이 대부분 일치하여 국제 이동량이 적다'),
+ (8, '석탄은 18세기 산업 혁명기에 증기 기관의 연료로 이용되면서 소비가 증가하였다', '석탄은 19세기 내연기관의 발명과 자동차의 발달로 수요가 급증하였다'),
+ (8, '석탄은 주로 제철 공업이나 화력 발전 등 산업용으로 이용된다', '석탄은 주로 자동차 등 수송용 연료로 이용된다'),
+ (8, '석탄은 화석 연료 중 연소할 때 대기 오염물질 배출량이 가장 많다', '석탄은 화석 연료 중 연소할 때 대기 오염물질 배출량이 가장 적다'),
+ (8, '석탄은 석유나 천연가스에 비해 여러 지역에 골고루 매장되어 있다', '석탄은 석유나 천연가스에 비해 일부 지역에 집중해서 매장되어 있다'),
+ (8, '석탄은 고기 조산대 주변에 주로 매장되어 있다', '석탄은 신생대 제3기 층의 배사 구조에 주로 매장되어 있다'),
+ (8, '석탄은 화석 에너지 중 편재성이 작은 편이어서 생산량 대비 국제 이동량이 상대적으로 적다', '석탄은 화석 에너지 중 편재성이 큰 편이어서 생산량 대비 국제 이동량이 가장 많다'),
+ (8, '석유는 내연기관이 발명되고 자동차 등 운송 수단이 발달하면서 수요가 급증하였다', '석유는 증기 기관이 발명되고 산업 혁명이 일어나면서 수요가 급증하였다'),
+ (8, '석유는 현재 세계 1차 에너지 소비 구조에서 차지하는 비율이 가장 높다', '석유는 현재 세계 1차 에너지 소비 구조에서 차지하는 비율이 가장 낮다'),
+ (8, '석유는 석유 화학 제품의 원료로 생활용품, 의복, 약품 등의 재료로도 이용된다', '석유는 연료로만 이용되고 생활용품이나 의복, 약품의 재료로는 이용되지 않는다'),
+ (8, '전 세계 석유 매장량의 절반 정도가 서남아시아의 페르시아만에 집중되어 있다', '전 세계 석유 매장량의 절반 정도가 동남아시아의 열대 우림 지역에 집중되어 있다'),
+ (8, '석유는 신생대 제3기 층의 배사 구조에 주로 매장되어 있다', '석유는 고기 조산대 주변에 주로 매장되어 있다'),
+ (8, '석유는 지역적 편재성이 커서 국제 이동량이 많다', '석유는 지역적 편재성이 작아서 국제 이동량이 적다'),
+ (8, '서남아시아는 석유 생산 국가의 수출 비율이 높다', '서남아시아는 석유 생산 국가의 수입 비율이 높다'),
+ (8, '천연가스는 산업용(발전), 가정용(난방), 상업용으로 이용된다', '천연가스는 주로 자동차 등 수송용으로만 이용된다'),
+ (8, '천연가스는 냉동 액화 기술(LNG)의 발달과 파이프라인 건설로 운반과 사용이 편리해지면서 소비량이 급증하였다', '천연가스는 증기 기관의 발명으로 운반과 사용이 편리해지면서 소비량이 급증하였다'),
+ (8, '천연가스는 화석 에너지 중 연소할 때 대기 오염물질 배출량이 가장 적다', '천연가스는 화석 에너지 중 연소할 때 대기 오염물질 배출량이 가장 많다'),
+ (8, '천연가스는 신생대 제3기 층의 배사 구조에 석유와 함께 매장되어 있는 경우가 많다', '천연가스는 고기 조산대 주변에 석탄과 함께 매장되어 있는 경우가 많다'),
+ (8, '러시아에서 유럽으로 이어지는 천연가스의 육상 구간은 주로 파이프라인을 이용한다', '러시아에서 유럽으로 이어지는 천연가스의 육상 구간은 주로 액화 천연가스(LNG) 수송선을 이용한다'),
+ (8, '서남아시아 및 동남아시아에서 동아시아로 이어지는 천연가스의 해상 구간은 주로 액화 천연가스(LNG) 수송선을 이용한다', '서남아시아 및 동남아시아에서 동아시아로 이어지는 천연가스의 해상 구간은 주로 파이프라인을 이용한다'),
+ (8, '세계의 에너지 소비량은 지속해서 증가하였으며 우리나라도 마찬가지이다', '세계의 에너지 소비량은 지속해서 감소하였으나 우리나라는 증가하였다'),
+ # 1~4단원 보강
+ (1, '독점 자본주의는 산업 자본주의 아래 기업 간의 지나친 경쟁으로 소수 자본가가 시장을 지배하면서 나타났다', '독점 자본주의는 정부의 적극적인 시장 개입으로 시장 실패를 해결하기 위해 나타났다'),
+ (1, '자본주의는 생산 수단을 민간의 개인이나 기업이 소유해야 한다는 이념에 근거한 경제 운용 방식이다', '자본주의는 생산 수단을 국가가 소유해야 한다는 이념에 근거한 경제 운용 방식이다'),
+ (1, '애덤 스미스는 보이지 않는 손이 시장의 가격 기능을 통해 자원을 효율적으로 배분한다고 보았다', '애덤 스미스는 정부의 적극적인 개입이 자원을 효율적으로 배분한다고 보았다'),
+ (1, '산업 자본주의에서는 공장제 기계 공업으로 상품의 대량 생산이 가능해졌다', '산업 자본주의에서는 신항로 개척과 식민지 무역이 주된 이윤의 원천이었다'),
+ (1, '뉴딜 정책에는 테네시 계곡 개발 공사법과 사회 보장법 등이 포함된다', '뉴딜 정책은 공기업 민영화와 복지 축소를 핵심 내용으로 한다'),
+ (1, '신자유주의는 노동 시장의 유연성 강화와 기업에 대한 세금 감면을 추구한다', '신자유주의는 노동 시장의 규제 강화와 기업에 대한 세금 인상을 추구한다'),
+ (1, '정부 실패는 시장 실패를 개선하기 위한 정부의 개입이 오히려 비효율을 초래하는 현상이다', '정부 실패는 시장이 불완전하여 자원의 배분이 효율적으로 이루어지지 못하는 상태이다'),
+ (1, '신자유주의는 시장의 효율성을 높이지만 빈부 격차를 심화할 수 있다는 비판을 받는다', '신자유주의는 시장의 효율성을 낮추지만 빈부 격차를 완화한다는 평가를 받는다'),
+ (1, '수정 자본주의는 혼합 경제라고도 하며 개인의 자율성을 바탕으로 정부가 개입한다', '수정 자본주의는 계획 경제라고도 하며 정부가 모든 생산 수단을 소유한다'),
+ (2, '기본적인 경제 문제에는 무엇을 얼마나, 어떻게, 누구를 위해 생산할 것인가가 있다', '기본적인 경제 문제에는 무엇을 얼마나 생산할 것인가만 있다'),
+ (2, '시장 경제 체제의 한계로는 빈부 격차 발생과 환경 오염 등이 있다', '시장 경제 체제의 한계로는 사유 재산권 제한에 따른 이익 추구 동기 약화가 있다'),
+ (2, '계획 경제 체제는 자원 배분의 형평성을 효율성보다 중시한다', '계획 경제 체제는 자원 배분의 효율성을 형평성보다 중시한다'),
+ (2, '계획 경제 체제는 개별 경제 주체의 경제 활동 자유를 제한한다', '계획 경제 체제는 개별 경제 주체의 경제 활동 자유를 최대한 보장한다'),
+ (2, '시장 경제 체제는 의사 결정 주체가 개별 경제 주체이고 경제 문제 해결 수단이 시장 가격 기구이다', '시장 경제 체제는 의사 결정 주체가 정부이고 경제 문제 해결 수단이 정부의 명령과 계획이다'),
+ (2, '재산권 보장은 시장 경제 요소이고 공공복리에 따른 재산권 제한은 계획 경제 요소이다', '재산권 보장은 계획 경제 요소이고 공공복리에 따른 재산권 제한은 시장 경제 요소이다'),
+ (2, '오늘날 대부분의 국가는 혼합 경제 체제를 채택하고 있다', '오늘날 대부분의 국가는 전통 경제 체제를 채택하고 있다'),
+ (2, '순편익은 편익에서 기회비용을 뺀 값이다', '순편익은 편익에서 명시적 비용만을 뺀 값이다'),
+ (2, '여러 대안 중 순편익이 가장 큰 대안을 선택하는 것이 합리적이다', '여러 대안 중 편익이 가장 큰 대안을 선택하는 것이 합리적이다'),
+ (2, '경기 불황이 우려되어 가계가 소비를 줄이고 저축을 늘리는 것은 개인에게는 합리적이어도 사회 전체에는 불황을 심화시킬 수 있다', '경기 불황이 우려되어 가계가 소비를 줄이고 저축을 늘리는 것은 개인에게도 사회 전체에도 항상 합리적이다'),
+ (2, '비용과 편익을 정확하게 파악하기 어려운 경우에는 합리적 선택에 한계가 있다', '비용과 편익은 항상 정확하게 파악할 수 있어 합리적 선택에는 한계가 없다'),
+ (3, '독점은 상품을 공급하는 기업이 하나인 경우이고 과점은 기업이 담합할 정도로 소수인 경우이다', '독점은 기업이 담합할 정도로 소수인 경우이고 과점은 상품을 공급하는 기업이 하나인 경우이다'),
+ (3, '공공재는 대가를 지불하지 않은 사람도 혜택을 누릴 수 있다', '공공재는 대가를 지불하지 않은 사람은 소비에서 배제된다'),
+ (3, '백신 접종은 긍정적 외부 효과로 과소 소비가 나타날 수 있다', '백신 접종은 부정적 외부 효과로 과다 소비가 나타날 수 있다'),
+ (3, '흡연은 부정적 외부 효과로 과다 소비가 나타날 수 있다', '흡연은 긍정적 외부 효과로 과소 소비가 나타날 수 있다'),
+ (3, '신기술 개발은 긍정적 외부 효과로 과소 생산이 나타날 수 있다', '신기술 개발은 부정적 외부 효과로 과다 생산이 나타날 수 있다'),
+ (3, '정보의 비대칭성은 판매자와 소비자가 가진 거래 정보의 양과 질이 서로 다른 상태이다', '정보의 비대칭성은 판매자와 소비자가 가진 거래 정보의 양과 질이 서로 같은 상태이다'),
+ (3, '합리적 소비는 가격과 품질을 고려하는 소비이고 윤리적 소비는 생산과 유통 전 과정을 고려하는 소비이다', '합리적 소비는 생산과 유통 전 과정을 고려하는 소비이고 윤리적 소비는 가격과 품질만 고려하는 소비이다'),
+ (3, '시장 경제는 효율성은 높지만 분배가 불공정해질 수 있어 정부가 소득 재분배 정책을 시행한다', '시장 경제는 분배가 항상 공정하므로 정부가 소득 재분배 정책을 시행할 필요가 없다'),
+ (3, '정부는 공공재가 사회적 최적 생산량보다 적게 생산되므로 직접 생산하여 공급한다', '정부는 공공재가 사회적 최적 생산량보다 많이 생산되므로 생산을 제한한다'),
+ (4, '자산 관리의 수익성은 가치 상승이나 이자 수익을 기대하는 정도이다', '자산 관리의 수익성은 자산을 현금으로 쉽게 바꿀 수 있는 정도이다'),
+ (4, '환금성(유동성)은 자산을 현금으로 쉽게 바꿀 수 있는 정도이다', '환금성(유동성)은 원금 손실 위험이 낮은 정도이다'),
+ (4, '예금은 수익성이 낮고 안전성과 유동성이 높은 편이다', '예금은 수익성이 높고 안전성과 유동성이 낮은 편이다'),
+ (4, '환율이 상승하면 수입품의 원화 표시 가격이 올라 수입이 감소한다', '환율이 상승하면 수입품의 원화 표시 가격이 내려 수입이 증가한다'),
+ (4, '환율이 하락하면 외채의 원화 환산액이 줄어 외채 상환 부담이 감소한다', '환율이 하락하면 외채의 원화 환산액이 늘어 외채 상환 부담이 증가한다'),
+ (4, '청년기는 대체로 수입이 지출보다 적은 시기이다', '청년기는 대체로 수입이 지출보다 많아 자산을 축적하는 시기이다'),
+ (4, '노년기에는 은퇴로 소득이 줄고 생활비와 의료비 등 소비가 늘어 수입이 지출보다 적다', '노년기에는 소득이 늘고 소비가 줄어 수입이 지출보다 많다'),
+ (4, '100-나이 원칙은 100에서 나이를 뺀 비율만큼을 수익성이 높은 자산에 투자하는 것이다', '100-나이 원칙은 100에서 나이를 뺀 비율만큼을 안전성이 높은 자산에 투자하는 것이다'),
+ (4, '72의 법칙은 72를 연간 복리 수익률로 나누어 원금이 두 배가 되는 기간을 구하는 것이다', '72의 법칙은 72에 연간 복리 수익률을 곱하여 원금이 두 배가 되는 기간을 구하는 것이다'),
+ (4, '기준 금리는 중앙은행이 결정한다', '기준 금리는 시중 은행이 각자 결정한다'),
  (6, '공간적 분업은 다국적 기업이 각 기능을 가장 잘 수행할 수 있는 지역에 자리 잡게 하는 것이다', '공간적 분업은 다국적 기업이 본사, 연구소, 생산 공장을 한 지역에 모아 두는 것이다'),
 ])
 
@@ -104,6 +171,21 @@ EFF = [  # (환율 상승 시 참인 문장, 환율 상승 시 거짓인 문장)
     ('우리나라를 찾는 외국인 관광객이 늘어난다', '우리나라를 찾는 외국인 관광객이 줄어든다'),
     ('수입 원자재 가격이 올라 국내 물가가 오를 수 있다', '수입 원자재 가격이 내려 국내 물가가 내릴 수 있다'),
 ]
+
+
+PROPS = {'유한성': ('매장량이 한정되어 언젠가는 고갈됨(가채 연수)', ['석유를 계속 캐내어 쓰면 언젠가 매장량이 바닥날 수 있다', '자원을 채굴하여 쓸수록 이용할 수 있는 햇수(가채 연수)가 줄어든다']),
+         '편재성': ('특정 자원이 일부 지역에 편중되어 분포함, 국제 이동의 요인', ['석유 매장량의 절반 정도가 페르시아만 일대에 집중되어 있다', '자원이 일부 지역에 치우쳐 있어 다른 지역으로의 국제 이동이 일어난다']),
+         '가변성': ('기술 수준, 경제적 조건, 문화적 배경에 따라 자원의 의미와 가치가 달라짐', ['내연기관이 발명되고 자동차가 보급되면서 석유의 가치가 크게 높아졌다', '액화 기술이 발달하여 천연가스를 먼 곳까지 운반해 쓸 수 있게 되었다'])}
+FEAT = {'석탄': ['18세기 산업 혁명기에 증기 기관의 연료로 이용되면서 소비가 증가하였다', '주로 제철 공업이나 화력 발전 등 산업용으로 이용된다', '화석 연료 중 연소할 때 대기 오염물질 배출량이 가장 많다',
+                '석유나 천연가스에 비해 여러 지역에 골고루 매장되어 있다', '고기 조산대 주변에 주로 매장되어 있다', '화석 에너지 중 편재성이 작은 편이고 국제 이동량도 상대적으로 적다'],
+        '석유': ['내연기관이 발명되고 자동차 등 운송 수단이 발달하면서 수요가 급증하였다', '현재 세계 1차 에너지 소비 구조에서 차지하는 비율이 가장 높다', '전 세계 매장량의 절반 정도가 서남아시아의 페르시아만에 집중되어 있다',
+               '지역적 편재성이 커서 국제 이동량이 많다', '화학 제품의 원료로 생활용품, 의복, 약품 등의 재료로도 이용된다', '서남아시아는 이 자원을 생산하는 국가의 수출 비율이 높다'],
+        '천연가스': ['냉동 액화 기술(LNG)과 파이프라인 건설로 운반과 사용이 편리해지면서 소비량이 급증하였다', '화석 에너지 중 연소할 때 대기 오염물질 배출량이 가장 적다',
+                 '러시아에서 유럽으로 이어지는 육상 구간은 주로 파이프라인으로 운반한다', '서남아시아·동남아시아에서 동아시아로 이어지는 해상 구간은 액화 상태로 수송선을 이용해 운반한다', '가정용(난방)과 상업용으로도 이용된다']}
+ECON = {'시장 경제 체제': ['시장 가격이 신호등 역할을 하여 사회적 자원을 효율적으로 배분한다', '자원 배분의 효율성을 형평성보다 중시한다', '생산 수단의 사유와 개인의 이익 추구를 보장한다'],
+        '계획 경제 체제': ['정부의 명령과 계획에 따라 경제 문제를 해결한다', '생산 수단이 원칙적으로 국유화된다', '사유 재산권 제한으로 이익 추구 동기가 약화되어 비효율적으로 자원이 배분될 수 있다', '자원 배분의 형평성을 효율성보다 중시한다'],
+        '혼합 경제 체제': ['시장 경제 체제의 틀을 유지하는 가운데 계획 경제적 요소가 혼합되어 있다', '시장 경제 체제의 부작용을 완화하기 위해 오늘날 대부분의 국가가 채택하고 있다'],
+        '전통 경제 체제': ['전통, 관습, 종교 등에 따라 경제를 운영한다']}
 
 DUELS = {
  'realism': dict(intro='다음은 국제 관계를 바라보는 두 관점이다.', names=('현실주의', '이상주의'),
@@ -347,16 +429,88 @@ class Gen2(M.Gen):
         ex = f'환율 {"상승" if up else "하락"}: 원화 가치 {"하락" if up else "상승"} → ' + ' / '.join(f'{BK[i]} {"옳음" if ok else "틀림"}' for i, ok in enumerate(truth)) + '.'
         return q, bogi_choices(rng, truth, t), ex, 4, fig
 
+    # ── 자원의 특성 ──
+    def prop3(self, t):
+        rng = self.rng
+        names = list(PROPS)
+        if rng.random() < .5:
+            order = names[:]
+            rng.shuffle(order)
+            q = '다음 사례가 나타내는 자원의 특성을 (가)~(다)에 옳게 짝지은 것은?\n\n' + '\n'.join(f'{LAB[i]} {rng.choice(PROPS[order[i]][1])}' for i in range(3))
+            correct = ', '.join(f'{LAB[i]} {order[i]}' for i in range(3))
+            perms = [', '.join(f'{LAB[i]} {p[i]}' for i in range(3)) for p in itertools.permutations(names)]
+            ch = place(rng, correct, perms, t)
+        else:
+            nm = rng.choice(names)
+            q = f'자원의 {nm}을 보여 주는 사례로 가장 적절한 것은?'
+            others = [e for k in names if k != nm for e in PROPS[k][1]]
+            ch = place(rng, rng.choice(PROPS[nm][1]) + '.', [e + '.' for e in others], t)
+        ex = ' / '.join(f'{k}: {PROPS[k][0]}' for k in names)
+        return q, ch, ex, 8
+
+    # ── 석탄·석유·천연가스 특징 ──
+    def res_feat(self, t):
+        rng = self.rng
+        names = list(FEAT)
+        if rng.random() < .55:
+            order = names[:]
+            rng.shuffle(order)
+            q = '다음 설명에 해당하는 에너지 자원을 (가)~(다)에 옳게 짝지은 것은?\n\n' + '\n'.join(f'{LAB[i]} {rng.choice(FEAT[order[i]])}' for i in range(3))
+            correct = ', '.join(f'{LAB[i]} {order[i]}' for i in range(3))
+            perms = [', '.join(f'{LAB[i]} {p[i]}' for i in range(3)) for p in itertools.permutations(names)]
+            ch = place(rng, correct, perms, t)
+        else:
+            nm = rng.choice(names)
+            d = rng.sample(FEAT[nm], 2)
+            q = '다음 설명에 해당하는 에너지 자원은?\n\n' + '\n'.join(f'• {x}' for x in d)
+            ch = place(rng, nm, [x for x in names if x != nm] + ['태양열', '풍력'], t)
+        ex = ' / '.join(f'{k}: {FEAT[k][0]}' for k in names)
+        return q, ch, ex, 8
+
+    # ── 경제 체제 ──
+    def econ_sys(self, t):
+        rng = self.rng
+        names = list(ECON)
+        if rng.random() < .5:
+            three = rng.sample(names, 3)
+            order = three[:]
+            rng.shuffle(order)
+            q = '다음 설명에 해당하는 경제 체제를 (가)~(다)에 옳게 짝지은 것은?\n\n' + '\n'.join(f'{LAB[i]} {rng.choice(ECON[order[i]])}' for i in range(3))
+            correct = ', '.join(f'{LAB[i]} {order[i]}' for i in range(3))
+            perms = [', '.join(f'{LAB[i]} {p[i]}' for i in range(3)) for p in itertools.permutations(three)]
+            ch = place(rng, correct, perms, t)
+            ex = ' / '.join(f'{k}: {ECON[k][0]}' for k in three)
+        else:
+            truth = [True] * rng.choice([1, 2, 3])
+            truth += [False] * (4 - len(truth))
+            rng.shuffle(truth)
+            used, stm, subs = set(), [], []
+            for ok in truth:
+                sub = rng.choice([x for x in names if x not in subs] or names)
+                subs.append(sub)
+                if ok:
+                    pool = ECON[sub]
+                else:
+                    ban = {'혼합 경제 체제': {'시장 경제 체제'}, '시장 경제 체제': {'혼합 경제 체제'}}.get(sub, set())  # 겹치는 특징은 거짓 보기로 쓰지 않는다
+                    pool = [c for k in names if k != sub and k not in ban for c in ECON[k]]
+                pool = [c for c in pool if c not in used]
+                c = rng.choice(pool)
+                used.add(c)
+                stm.append(f'{jo(sub, "은", "는")} {c}')
+            q = '경제 체제에 대한 설명으로 옳은 것만을 <보기>에서 있는 대로 고른 것은?\n\n<보기>\n' + '\n'.join(f'{BK[i]}. {x}.' for i, x in enumerate(stm))
+            ch = bogi_choices(rng, truth, t)
+            ex = ' / '.join(f'{BK[i]}: ' + ('옳음' if ok else '틀림') for i, ok in enumerate(truth)) + '.'
+        return q, ch, ex, 2
+
 
 M.FIG_KEYWORDS['city_rank'] = ['세계 도시']
 M.FIG_KEYWORDS['fx_table'] = ['환율']
 
-CORE = ['tf_bogi:6', 'tf_bogi:5', 'tf_one:6', 'tf_one:5', 'intl_actor', 'violence', 'realism', 'trade_view', 'mnc', 'glob_prob', 'conflict', 'conflict2', 'fx']
-OTHER = ['tf_bogi:1', 'tf_bogi:3', 'tf_bogi:4', 'tf_bogi:7', 'tf_one:1', 'tf_one:3', 'tf_one:4', 'tf_one:7', 'tf_one:8', 'ext', 'goods', 'cap', 'tf_one:2']
-FIG_MAIN = ['city_rank', 'fx_table', 'dep', 'transition', 'pyramid']
-FIG_RARE = ['opp', 'comp_max', 'comp_cost']  # 비교 우위·합리적 선택은 드물게(4개 회차에 1개씩)
-KU = Counter({'tf_one:2': 3})  # 많이 쓴 유형은 덜 고른다
-RARE_SETS = None
+# 단원별 문제 수(회차마다 같다): 1단원 2, 2단원 3, 3단원 3, 4단원 3, 5단원 2, 6단원 5, 7단원 3, 8단원 4
+UNIT_COUNT = {1: 2, 2: 3, 3: 3, 4: 3, 5: 2, 6: 5, 7: 3, 8: 4}
+KU = Counter()  # 많이 쓴 유형은 덜 고른다
+RARE_OPP, RARE_COMP = set(), set()  # 합리적 선택(기회비용)·비교 우위 그림 문제가 들어가는 회차(드물게)
+MAP_USED = Counter()
 
 
 def choose(rng, menu, k):
@@ -366,15 +520,26 @@ def choose(rng, menu, k):
     return pick
 
 
+def plan_for(n, rng):
+    """회차 n의 문제 구성: 단원마다 유형 목록에서 골라, 회차마다 유형 조합이 달라진다."""
+    p = choose(rng, ['tf_bogi:1', 'tf_one:1', 'cap'], 2)                                                     # 1단원 2
+    p += (['opp'] if n in RARE_OPP else []) + choose(rng, ['tf_bogi:2', 'tf_one:2', 'econ_sys', 'tf_one_b:2'], 3 - (n in RARE_OPP))  # 2단원 3
+    p += choose(rng, ['tf_bogi:3', 'tf_one:3', 'ext', 'goods'], 3)                                         # 3단원 3
+    p += ['fx_table'] + choose(rng, ['tf_bogi:4', 'tf_one:4', 'fx'], 2)                                    # 4단원 3
+    p += (([rng.choice(['comp_max', 'comp_cost'])] if n in RARE_COMP else []) + choose(rng, ['tf_bogi:5', 'tf_one:5', 'trade_view'], 2 - (n in RARE_COMP)))  # 5단원 2
+    even = n % 2 == 0
+    p += ['city_rank'] + (['map_conf'] if even else []) + choose(rng, ['tf_bogi:6', 'tf_one:6', 'intl_actor', 'violence', 'realism', 'mnc', 'glob_prob', 'conflict', 'conflict2'], 4 - even)  # 6단원 5
+    p += choose(rng, ['dep', 'transition', 'pyramid'], 2) + choose(rng, ['tf_bogi:7', 'tf_one:7'], 1)       # 7단원 3
+    p += ['energy'] * 2 + (['map_energy'] + choose(rng, ['res_feat', 'prop3', 'tf_one:8'], 1) if not even else choose(rng, ['res_feat', 'prop3', 'tf_one:8', 'tf_bogi:8'], 2))  # 8단원 4
+    return p
+
+
 def build2(n):
+    import society_maps as SM
     rng = random.Random(900 + n)
     g = Gen2(rng)
     g.n = n
-    if n in RARE_SETS:
-        figs_ = choose(rng, FIG_MAIN, 4) + choose(rng, FIG_RARE, 1)
-    else:
-        figs_ = choose(rng, FIG_MAIN, 5)
-    plan = figs_ + ['energy'] * 2 + choose(rng, CORE, 9) + choose(rng, OTHER, 9)
+    plan = plan_for(n, rng)
     rng.shuffle(plan)
     targets = [i for i in range(5) for _ in range(5)]
     rng.shuffle(targets)
@@ -382,8 +547,12 @@ def build2(n):
     for kind, t in zip(plan, targets):
         for _ in range(400):
             try:
-                if ':' in kind:
+                if kind.startswith('map_'):
+                    gens = SM.CONF_MAPS if kind == 'map_conf' else SM.ENERGY_MAPS
+                    q, ch, ex, topic_, *fig = gens[(n // 2) % len(gens)](rng, t, MAP_USED)
+                elif ':' in kind:
                     base, topic = kind.split(':')
+                    base = base[:-2] if base.endswith('_b') else base  # 같은 유형을 한 회차에 둘 쓰려고 붙인 별칭
                     q, ch, ex, topic_, *fig = getattr(g, base)(t, int(topic))
                 else:
                     q, ch, ex, topic_, *fig = getattr(g, kind)(t)
@@ -396,53 +565,23 @@ def build2(n):
         else:
             raise RuntimeError(kind)
         M.SEEN.add(key)
-        if fig:
+        if fig and fig['type'] == 'table':
             M.check_fig(kind, dict(question=q, explanation=ex), fig)
         qs.append(dict(kind=kind, question=q, choices=ch, answer=t + 1, explanation=ex, basis=f'프린트 {M.TOPIC[topic_]} 단원', topic=topic_, figure=fig))
     return dict(title=f'통합사회2 실전 모의고사 {n}회', subject='통합사회', grade='고1', scope='Ⅰ 자본주의 ~ Ⅴ 인구·에너지',
-                analysis=dict(trend='이번 회차는 국제 무역, 세계화와 평화처럼 국제 사회를 다루는 문제를 늘리고, 문제 유형(<보기> 고르기, 사례 분류, 갑·을 입장 비교, 표 읽기, 짝짓기)을 다양하게 섞었어요.',
-                              focus='세계화와 평화(국제 행위 주체, 폭력과 평화, 현실주의·이상주의, 다국적 기업), 국제 무역, 환율, 석유·석탄·천연가스 암기 문제를 중심으로 출제했어요.',
-                              keyPoints=['국제 행위 주체: 국가, 정부 간 국제 기구, 국제 비정부 기구', '직접적·구조적·문화적 폭력, 소극적·적극적 평화', '현실주의=세력 균형, 이상주의=협력과 신뢰', '석유·석탄·천연가스 생산·소비·수출·수입 1~3위']),
+                analysis=dict(trend='이번 회차는 국제 무역, 세계화와 평화처럼 국제 사회를 다루는 문제를 늘리고, 문제 유형(<보기> 고르기, 사례 분류, 갑·을 입장 비교, 표 읽기, 세계 지도, 짝짓기)을 다양하게 섞었어요.',
+                              focus='세계화와 평화(국제 행위 주체, 폭력과 평화, 현실주의·이상주의, 다국적 기업), 국제 무역, 환율, 에너지 자원(생산·소비·수출·수입 순위와 석탄·석유·천연가스의 특징)을 중심으로 출제했어요.',
+                              keyPoints=['국제 행위 주체: 국가, 정부 간 국제 기구, 국제 비정부 기구', '직접적·구조적·문화적 폭력, 소극적·적극적 평화', '현실주의=세력 균형, 이상주의=협력과 신뢰', '석유·석탄·천연가스 생산·소비·수출·수입 1~3위와 특징']),
                 questions=qs)
-
-
-def apply_maps(quizzes):
-    """회차마다 세계 지도 문제 1개를 넣는다(짝수 회차: 국제 분쟁 위치, 홀수 회차: 에너지 자원 주요 국가 위치).
-    다른 문제는 그대로 두고, 같은 정답 번호를 가진 알맞은 문제 하나만 지도 문제로 바꾼다."""
-    import society_maps as SM
-    used = Counter()
-    for n, quiz in zip(range(FIRST, LAST + 1), quizzes):
-        rng = random.Random(3000 + n)
-        qs = quiz['questions']
-        if n % 2 == 0:
-            gens, prefer, fallback = SM.CONF_MAPS, ('conflict', 'conflict2'), lambda q: q['kind'].startswith('tf_') and q['topic'] not in (5, 6, 8)
-        else:
-            gens, prefer, fallback = SM.ENERGY_MAPS, ('tf_one:8', 'tf_bogi:8'), lambda q: q['kind'].startswith('tf_') and q['topic'] in (1, 2, 3, 4, 7)
-        cand = [i for i, q in enumerate(qs) if q['kind'] in prefer and not q['figure']] or [i for i, q in enumerate(qs) if fallback(q) and not q['figure']]
-        i = rng.choice(cand)
-        gen = gens[(n // 2) % len(gens)]
-        t = qs[i]['answer'] - 1
-        for _ in range(400):
-            try:
-                q, ch, ex, topic, fig = gen(rng, t, used)
-            except Retry:
-                continue
-            key = q + '|' + '|'.join(sorted(ch))
-            if key not in M.SEEN and len(set(ch)) == 5:
-                break
-        else:
-            raise RuntimeError(gen.__name__)
-        M.SEEN.add(key)
-        qs[i] = dict(kind='map', question=q, choices=ch, answer=t + 1, explanation=ex, basis=f'프린트 {M.TOPIC[topic]} 단원', topic=topic, figure=fig)
 
 
 if __name__ == '__main__':
     preload()
     rr = random.Random(7)
-    RARE_SETS = set(rr.sample(range(FIRST, LAST + 1), 4))
+    picked = rr.sample(range(FIRST, LAST + 1), 4)
+    RARE_OPP, RARE_COMP = set(picked[:2]), set(picked[2:])
     TOPICS_OUT = {}
     quizzes = [build2(n) for n in range(FIRST, LAST + 1)]
-    apply_maps(quizzes)
     figqs = [q for quiz in quizzes for q in quiz['questions'] if q['figure']]
     for url, q in zip(figs.render([q['figure'] for q in figqs], 'society_mocks2'), figqs):
         q['figure'] = url
@@ -450,13 +589,15 @@ if __name__ == '__main__':
         qs = quiz['questions']
         c = Counter(q['answer'] for q in qs)
         assert len(qs) == 25 and all(c[i] == 5 for i in range(1, 6)), c
+        units = Counter(q['topic'] for q in qs)
+        assert dict(units) == UNIT_COUNT, (n, sorted(units.items()))
         nf = sum(1 for q in qs if q['figure'])
-        assert nf == 6, nf  # 표·그래프 5개 + 지도 1개
+        assert nf in (5, 6), nf  # 표·그래프 4~5개 + 지도 1개
         assert sum('(BP, 2022 자료 기준)' in q['question'] for q in qs) >= 1
-        print(n, 'topics', sorted(Counter(q['topic'] for q in qs).items()), 'kinds', sorted(Counter(q['kind'] for q in qs).items()))
         assert sum(q['kind'] in ('opp', 'comp_max', 'comp_cost') for q in qs) <= 1
         assert sum(len(q['figure'] or '') for q in qs) <= 2_000_000
         TOPICS_OUT[n] = [q['topic'] for q in qs]  # 약점 분석(단원 분류) 점검용
+        print(n, 'kinds', sorted(Counter(q['kind'] for q in qs).items()))
         for q in qs:
             q.pop('kind'); q.pop('topic')
         json.dump(quiz, open(os.path.join(M.OUT, f'society_mock{n}.json'), 'w', encoding='utf-8'), ensure_ascii=False)
