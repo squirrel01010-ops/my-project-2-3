@@ -132,8 +132,28 @@ TF = [
  (8, '지속 가능한 발전은 미래 세대의 필요를 해치지 않는 범위에서 현재 세대의 성장을 추구한다', '지속 가능한 발전은 미래 세대보다 현재 세대의 성장을 우선한다'),
  (8, '세대 간 형평성은 현 세대의 풍요를 위해 다음 세대에게 부담을 주지 않는 것이다', '세대 간 형평성은 현 세대의 풍요를 위해 다음 세대가 부담을 함께 지는 것이다'),
  (8, '자원 분포지와 소비지가 일치하지 않아 자원을 둘러싼 분쟁이 일어나기도 한다', '자원 분포지와 소비지가 대부분 일치하여 자원 분쟁은 거의 일어나지 않는다'),
- (8, '석탄의 주요 소비국은 화력 발전 비중이 높거나 제철 산업이 발달한 곳이다', '석탄의 주요 소비국은 수송용 연료 수요가 많은 곳이다'),
+ (8, '석탄의 주요 소비국은 화력 발전 비중이 높거나 제철 산업이 발달한 곳이다', '석탄의 주요 소비국은 인구가 적고 산업이 발달하지 않은 곳이다'),
 ]
+
+# 프린트 60~61쪽 [자료 분석 1] 에너지 자원의 부문별 주요 국가 비중(BP, 2022), [자료 분석 3] 우리나라의 화석 에너지 주요 수입 국가. 순서는 프린트의 큰 순서 그대로.
+ENERGY = {
+ '석유': {'생산': [('미국', 17.2), ('사우디아라비아', 13.0), ('러시아', 12.5), ('캐나다', None), ('이라크', 5.0)],
+          '소비': [('미국', 18.7), ('중국', 15.0), ('인도', 5.4), ('사우디아라비아', 3.8), ('러시아', 3.7)],
+          '수출': [('사우디아라비아', 13.0), ('미국', 12.6), ('러시아', 11.6), ('아랍에미리트', 7.8), ('캐나다', 6.9)],
+          '수입': [('중국', 17.8), ('미국', 12.2), ('인도', 8.4), ('일본', 5.1), ('싱가포르', 3.5)]},
+ '석탄': {'생산': [('중국', 52.6), ('인도', 8.6), ('인도네시아', 8.0), ('미국', 6.9), ('오스트레일리아', 6.8)],
+          '소비': [('중국', 54.8), ('인도', 12.4), ('미국', 6.1), ('일본', 3.1), ('인도네시아', 2.7)],
+          '수출': [('인도네시아', 28.3), ('오스트레일리아', 25.9), ('러시아', 16.5), ('미국', 6.9), ('콜롬비아', 4.9)],
+          '수입': [('중국', 18.0), ('인도', 15.4), ('일본', 14.8), ('대한민국', 10.3), ('캐나다', 0.5)]},
+ '천연가스': {'생산': [('미국', 24.2), ('러시아', 15.3), ('이란', 6.4), ('중국', 5.5), ('캐나다', 4.6)],
+          '소비': [('미국', 22.4), ('러시아', 10.4), ('중국', 9.5), ('이란', 5.8), ('캐나다', 3.1)],
+          '수출': [('미국', 14.8), ('러시아', 13.1), ('카타르', 10.7), ('노르웨이', 9.6), ('오스트레일리아', 8.9)],
+          '수입': [('중국', 12.0), ('일본', 7.8), ('미국', 6.5), ('대한민국', 5.1), ('멕시코', 3.5)]},
+}
+KOR_IMPORT = {'석탄': [('오스트레일리아', 36.0), ('인도네시아', 22.2), ('러시아', 20.4), ('캐나다', 7.2)],
+              '석유': [('사우디아라비아', 32.9), ('미국', 13.2), ('쿠웨이트', 10.1), ('이라크', 8.4), ('아랍에미리트', 8.3)],
+              '천연가스': [('오스트레일리아', 25.1), ('카타르', 21.0), ('미국', 12.4), ('말레이시아', 11.9), ('오만', 10.3)]}
+EN_USE = Counter()  # 어떤 순위·수치를 얼마나 냈는지: 덜 낸 것부터 고른다
 
 BK = ['ㄱ', 'ㄴ', 'ㄷ', 'ㄹ']
 LAB = ['(가)', '(나)', '(다)', '(라)', '(마)']
@@ -153,6 +173,10 @@ def bogi_choices(rng, truth, t):
     combos = [', '.join(c) for r in (1, 2, 3) for c in itertools.combinations(BK, r)]
     near = [c for c in combos if c != correct and abs(len(c) - len(correct)) <= 3]
     return place(rng, correct, near, t)
+
+def jo(w, a, b):  # 받침 있으면 a(을/은/이), 없으면 b(를/는/가). 'ㄹ' 받침도 받침으로 본다
+    return w + (a if (ord(w[-1]) - 0xAC00) % 28 else b)
+
 
 def fr(x):  # Fraction -> '1/2' or '2'
     x = F(x)
@@ -174,6 +198,7 @@ class Gen:
         self.rng = rng
         self.n = 1  # 세트 번호(build가 채운다)
         self.tries = 0
+        self.ecount = 0  # 이 세트에서 낸 에너지 문제 수(유형을 돌리는 데 씀)
 
     # ── 개념: <보기> 고르기 ──
     def tf_bogi(self, t, topic):
@@ -200,6 +225,90 @@ class Gen:
             correct, wrongs = rows[0][2], [r[1] for r in rows[1:]]
             stem, ex = f'{TOPIC[topic]}에 대한 설명으로 옳지 않은 것은?', f'바르게 고치면: {rows[0][1]}.'
         return stem, [c + '.' for c in place(rng, correct, wrongs, t)], ex, topic
+
+    # ── 에너지 자원 암기: 프린트 60~61쪽 수치만 쓴다 ──
+    def energy(self, t):
+        rng = self.rng
+        kinds = ['rank', 'bogi', 'pct', 'korea', 'res']
+        kind = kinds[(self.n + self.ecount) % len(kinds)]
+        self.ecount += 1
+        src = '(BP, 2022 자료 기준)'
+        def pick(cands, key):  # 덜 낸 것부터
+            c = sorted(cands, key=lambda x: EN_USE[key(x)] + rng.random())[0]
+            EN_USE[key(c)] += 1
+            return c
+        def line(res, cat):  # 해설용 순위 줄(캐나다처럼 수치가 비어 있으면 이름만)
+            return f'{res} {cat}: ' + ' > '.join(f'{c} {p}%' if p is not None else c for c, p in ENERGY[res][cat])
+        res = rng.choice(list(ENERGY)); cat = rng.choice(['생산', '소비', '수출', '수입'])
+        if kind == 'rank':
+            res, cat, r = pick([(a, b, r) for a in ENERGY for b in ENERGY[a] for r in (1, 2, 3)], key=lambda x: x)
+            lst = ENERGY[res][cat]
+            pool = {c for b in ENERGY[res].values() for c, _ in b} - {lst[r - 1][0]}
+            ch = place(rng, lst[r - 1][0], sorted(pool), t)
+            q = f'{res} {cat}량 {r}위 국가로 옳은 것은? {src}'
+            return q, ch, f'{line(res, cat)}. {r}위는 {lst[r - 1][0]}이다. (에너지 자원의 생산·소비·수출·수입 국가)', 8
+        if kind == 'pct':
+            res, cat, i = pick([(a, b, i) for a in ENERGY for b in ENERGY[a] for i, (c, p) in enumerate(ENERGY[a][b]) if p is not None], key=lambda x: x)
+            c, p = ENERGY[res][cat][i]
+            nums = {x for a in ENERGY.values() for b in a.values() for _, x in b if x is not None} | {x for b in KOR_IMPORT.values() for _, x in b}
+            ch = place(rng, f'{p}%', [f'{x}%' for x in sorted(nums - {p}, key=lambda x: abs(x - p))[:8]], t)
+            q = f'{res} {cat}량에서 {jo(c, '이', '가')} 차지하는 비중으로 옳은 것은? {src}'
+            return q, ch, f'{line(res, cat)}. {jo(c, '은', '는')} {p}%이다. (에너지 자원의 생산·소비·수출·수입 국가 비중)', 8
+        if kind == 'korea':
+            res = pick(list(KOR_IMPORT), key=lambda x: x)
+            lst = KOR_IMPORT[res]
+            others = {c for k, v in KOR_IMPORT.items() for c, _ in v}
+            if rng.random() < .5:
+                ch = place(rng, lst[0][0], sorted(others - {lst[0][0]}), t)
+                q = f'우리나라가 {jo(res, '을', '를')} 가장 많이 수입하는 국가는? {src}'
+                ex = f'우리나라의 {res} 수입: ' + ' > '.join(f'{c} {p}%' for c, p in lst) + f'. 1위는 {lst[0][0]}이다.'
+            else:
+                out = sorted(others - {c for c, _ in lst})
+                ch = place(rng, rng.choice(out), [c for c, _ in lst][:4] + [c for c, _ in lst][4:], t)
+                q = f'우리나라가 {jo(res, '을', '를')} 수입하는 주요 국가가 아닌 것은? {src}'
+                ex = f'우리나라의 {res} 수입: ' + ' > '.join(f'{c} {p}%' for c, p in lst) + f'. 정답은 이 목록에 없는 나라이다. (에너지 자원 수입 의존도 95%)'
+            return q, ch, ex, 8
+        if kind == 'res':
+            clues = [(a, b) for a in ENERGY for b in ENERGY[a]]
+            for _ in range(200):
+                target = rng.choice(list(ENERGY))
+                picked = rng.sample([b for b in ENERGY[target]], 3)
+                facts = [(b, ENERGY[target][b][0][0]) for b in picked]  # (부문, 1위 국가)
+                ok = [a for a in ENERGY if all(ENERGY[a][b][0][0] == c for b, c in facts)]
+                if ok == [target]:
+                    break
+            else:
+                raise Retry
+            ch = place(rng, target, [x for x in ENERGY if x != target] + ['원자력', '재생 에너지'], t)
+            q = '다음 자료는 어떤 에너지 자원에 대한 설명이다. 해당하는 것은? ' + src + '\n\n' + '\n'.join(f'• {b}량 1위 국가: {c}' for b, c in facts)
+            return q, ch, f'{target}: ' + ' / '.join(line(target, b) for b in picked) + '. 다른 자원은 이 세 조건을 한꺼번에 만족하지 못한다.', 8
+        # bogi: 네 문장의 참/거짓을 같은 표에서 계산
+        for _ in range(300):
+            stmts = []; refs = []
+            for _ in range(4):
+                a = rng.choice(list(ENERGY)); b = rng.choice(['생산', '소비', '수출', '수입']); lst = ENERGY[a][b]
+                other = [(c, p) for c, p in lst]
+                m = rng.choice(['first', 'member', 'cmp', 'korea'])
+                if m == 'first':
+                    c = rng.choice([c for c, _ in lst]); stmts.append((f'{a} {b}량 1위 국가는 {c}이다', c == lst[0][0])); refs.append(line(a, b))
+                elif m == 'member':
+                    pool = [c for x in ENERGY[a].values() for c, _ in x]
+                    c = rng.choice(pool); stmts.append((f'{jo(c, "은", "는")} {a} {b}량 상위 5개국에 포함된다', c in [x for x, _ in lst])); refs.append(line(a, b))
+                elif m == 'cmp':
+                    nums = [(c, p) for c, p in lst if p is not None]
+                    (c1, p1), (c2, p2) = rng.sample(nums, 2)
+                    stmts.append((f'{a} {b}량에서 {c1}의 비중은 {c2}의 비중보다 높다', p1 > p2)); refs.append(line(a, b))
+                else:
+                    kl = KOR_IMPORT[a]; c = rng.choice([c for k in KOR_IMPORT.values() for c, _ in k])
+                    stmts.append((f'우리나라는 {jo(a, "을", "를")} {c}에서 가장 많이 수입한다', c == kl[0][0])); refs.append(f'우리나라의 {a} 수입: ' + ' > '.join(f'{x} {y}%' for x, y in kl))
+            texts = [x for x, _ in stmts]; truth = [v for _, v in stmts]
+            if len(set(texts)) == 4 and 1 <= sum(truth) <= 3:
+                break
+        else:
+            raise Retry
+        q = f'다음은 석유·석탄·천연가스에 대한 학생들의 정리이다. 옳은 것만을 <보기>에서 있는 대로 고른 것은? {src}\n\n<보기>\n' + '\n'.join(f'{BK[i]}. {x}.' for i, x in enumerate(texts))
+        ex = ' / '.join(f'{BK[i]}: ' + ('옳음' if v else '틀림') for i, v in enumerate(truth)) + '. 근거(에너지 자원의 생산·소비·수출·수입 국가 비중): ' + ' // '.join(dict.fromkeys(refs))
+        return q, bogi_choices(rng, truth, t), ex, 8
 
     # ── 계산: 기회비용 ──
     def opp(self, t):
@@ -570,7 +679,7 @@ class Gen:
               + ' / '.join(f'{BK[i]}: ' + ('옳음' if ok else '틀림') for i, ok in enumerate(truth)) + '. (노령화 지수 = 노년층÷유소년층×100)')
         return q, bogi_choices(rng, truth, t), ex, 7, dict(type='pyramid', labels=['(가)', '(나)'], pops=arrs)
 
-PLAN = ['tf_bogi'] * 7 + ['tf_one'] * 5 + ['opp'] * 2 + ['comp_max', 'comp_cost', 'fx', 'dep', 'goods', 'cap', 'conflict', 'transition', 'pyramid'] + ['ext'] * 2
+PLAN = ['tf_bogi'] * 7 + ['tf_one'] * 3 + ['energy'] * 2 + ['opp'] * 2 + ['comp_max', 'comp_cost', 'fx', 'dep', 'goods', 'cap', 'conflict', 'transition', 'pyramid'] + ['ext'] * 2
 TOPIC_OF = {'opp': 2, 'comp_max': 5, 'comp_cost': 5, 'fx': 4, 'dep': 7, 'ext': 3, 'goods': 3, 'cap': 1, 'conflict': 6, 'transition': 7, 'pyramid': 7}
 SEEN = set()
 FIG_KEYWORDS = {'opp': ['기회비용', '순편익'], 'comp_max': ['비교 우위'], 'comp_cost': ['비교 우위'], 'dep': ['부양비', '노령화'],
@@ -611,15 +720,15 @@ def build(n):
     rng.shuffle(targets)
     plan = PLAN[:]
     rng.shuffle(plan)
-    # 개념 문제 12개가 8개 단원을 고르게 돌도록
-    topics = [1, 2, 3, 4, 5, 6, 7, 8] + rng.sample([1, 2, 3, 4, 5, 6, 7, 8], 4)
+    # 개념 문제 10개가 단원을 고르게 돌도록(8단원 에너지는 암기 문제 2개가 따로 맡는다)
+    topics = [1, 2, 3, 4, 5, 6, 7] + rng.sample([1, 2, 3, 4, 5, 6, 7, 8], 3)
     rng.shuffle(topics)
     qs = []
     for kind, t in zip(plan, targets):
         for _ in range(300):
             try:
                 if kind in ('tf_bogi', 'tf_one'):
-                    q, ch, ex, topic, *fig = getattr(g, kind)(t, topics[len([x for x in qs if x['kind'] in ('tf_bogi', 'tf_one')]) % 12])
+                    q, ch, ex, topic, *fig = getattr(g, kind)(t, topics[len([x for x in qs if x['kind'] in ('tf_bogi', 'tf_one')]) % 10])
                 else:
                     q, ch, ex, topic, *fig = getattr(g, kind)(t)
             except Retry:
@@ -652,6 +761,7 @@ if __name__ == '__main__':
         c = Counter(q['answer'] for q in quiz['questions'])
         assert len(quiz['questions']) == 25 and all(c[i] == 5 for i in range(1, 6)), c
         assert sum(1 for q in quiz['questions'] if q['figure']) == 7
+        assert sum(1 for q in quiz['questions'] if '(BP, 2022 자료 기준)' in q['question']) >= 1  # 회차마다 에너지 암기 문제가 있어야 한다
         assert sum(len(q['figure'] or '') for q in quiz['questions']) <= 2_000_000
         json.dump(quiz, open(os.path.join(OUT, f'society_mock{n}.json'), 'w', encoding='utf-8'), ensure_ascii=False)
     print('ok', N_SETS, 'sets; TF rows used min/max:', min(USE[r[1]] for r in TF), max(USE[r[1]] for r in TF))

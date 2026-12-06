@@ -29,6 +29,13 @@ const bogi = (x) => (x.question.includes(MARK) ? x.question.split(MARK).slice(1)
 
 each('validateQuiz 통과', all, (q) => assert.equal(validateQuiz(q), null));
 
+// 석유·석탄·천연가스 생산·소비·수출·수입 암기 문항: 회차마다 1개 이상, 조사 표기가 깨지지 않아야 한다.
+each('에너지 암기 문항이 1개 이상, 조사 "을(를)" 같은 자리표시 없음', mocks, (q) => {
+  const en = q.questions.filter((x) => x.question.includes('(BP, 2022 자료 기준)'));
+  assert.ok(en.length >= 1);
+  for (const x of en) assert.ok(!/을\(를\)|은\(는\)|이\(가\)/.test(x.question + x.choices.join('')), x.question);
+});
+
 each('25문제, 그림 7개', mocks, (q) => {
   assert.equal(q.questions.length, 25);
   assert.equal(figs(q).length, 7);
