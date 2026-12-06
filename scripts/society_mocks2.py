@@ -429,6 +429,25 @@ class Gen2(M.Gen):
         ex = f'환율 {"상승" if up else "하락"}: 원화 가치 {"하락" if up else "상승"} → ' + ' / '.join(f'{BK[i]} {"옳음" if ok else "틀림"}' for i, ok in enumerate(truth)) + '.'
         return q, bogi_choices(rng, truth, t), ex, 4, fig
 
+    # ── 부양비 표(간단한 숫자판): 생산 가능 인구를 100·200·400으로 두고 비율을 10%의 배수로 잡아 암산으로 풀린다 ──
+    def dep(self, t):
+        rng = self.rng
+        w = rng.choice([100, 200, 400])
+        y, o = rng.choice([10, 20, 30, 40, 50]), rng.choice([10, 20, 30, 40, 50])
+        if y == o or (o * 100) % y:  # 노령화 지수가 정수로 떨어질 때만
+            raise Retry
+        young, old = w * y // 100, w * o // 100
+        aging = o * 100 // y
+        true = [f'유소년 부양비는 {y}이다', f'노년 부양비는 {o}이다', f'총부양비는 {y + o}이다', f'노령화 지수는 {aging}이다']
+        false = [f'유소년 부양비는 {o}이다', f'노년 부양비는 {y}이다', f'총부양비는 {y + o + 10}이다', f'총부양비는 {abs(o - y)}이다', f'노령화 지수는 {aging + 50}이다',
+                 '유소년층 인구가 노년층 인구보다 많다' if young < old else '노년층 인구가 유소년층 인구보다 많다']
+        correct = rng.choice(true)
+        ch = place(rng, correct + '.', [f + '.' for f in false if f not in true], t)
+        fig = dict(type='table', unit='(단위: 만 명)', header=['구분', '0~14세', '15~64세', '65세 이상'], rows=[['인구', str(young), str(w), str(old)]])
+        q = '표는 갑국의 연령별 인구를 나타낸 것이다. 이에 대한 설명으로 옳은 것은?'
+        ex = f'유소년 부양비 = {young}÷{w}×100 = {y}, 노년 부양비 = {old}÷{w}×100 = {o}, 총부양비 = {y + o}, 노령화 지수 = {old}÷{young}×100 = {aging}.'
+        return q, ch, ex, 7, fig
+
     # ── 자원의 특성 ──
     def prop3(self, t):
         rng = self.rng
