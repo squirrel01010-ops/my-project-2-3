@@ -125,7 +125,7 @@ export default {
       }
       // shortcut: KV list is eventually consistent (a new quiz can take up to ~60s to appear) and returns at most 1000; fine for one family
       const { keys } = await env.QUIZZES.list({ prefix: 'quiz:' });
-      return json(keys.map((k) => ({ id: k.name.slice(5), ...k.metadata })).sort((a, b) => b.createdAt.localeCompare(a.createdAt)));
+      return json(keys.map((k) => ({ id: k.name.slice(5), ...k.metadata })).sort((a, b) => a.title.localeCompare(b.title, 'ko', { numeric: true }) || b.createdAt.localeCompare(a.createdAt))); // 제목의 회차 번호순(1회→10회), 같으면 최신순
     }
 
     if (!isAdmin(req, env)) return json({ error: '관리자 비밀번호가 필요해요' }, 401);
