@@ -1,7 +1,7 @@
 // Anonymous result counts per quiz. Pure functions that take the KV namespace, so node tests can pass a fake.
 // Stored per result: key res:<quizId>:<hash>, empty value, metadata {r:'1011…'} (1 = right, 0 = wrong). Nothing else.
 export const MAX_RESULTS = 100;
-export const MIN_SHOWN = 3;
+export const MIN_SHOWN = 1; // 소유자가 3명에서 1명으로 낮춤(CLAUDE.md 규칙 4)
 
 export async function resKey(id, cid) {
   const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(id + ':' + cid));

@@ -253,7 +253,7 @@ function weakView() {
       el('span', { className: 'muted', textContent: `${Math.round(r.rate * 100)}% (${r.wrong}/${r.total})` }))));
 }
 
-// 오답 노트: every question answered wrong in any quiz, kept as "quizId:index" until answered right
+// 오답 노트: every question answered wrong in any quiz, kept as "quizId:index" until answered right in the 오답 노트 itself
 const wrongKeys = () => store.get('wrong', []);
 async function wrongQuiz() {
   const keys = wrongKeys();
@@ -355,7 +355,8 @@ function grade() {
   const notes = new Set(wrongKeys());
   for (const i of order) {
     const key = quiz.src ? quiz.src[i] : `${quiz.id}:${i}`;
-    if (answers[i] === quiz.questions[i].answer) notes.delete(key); else notes.add(key);
+    if (answers[i] !== quiz.questions[i].answer) notes.add(key);
+    else if (quiz.id === 'wrong') notes.delete(key); // 처음 틀린 문제는 시험 안에서 다시 맞혀도 남고, 오답 노트에서 맞혀야 빠진다
   }
   store.set('wrong', [...notes]);
   const stats = store.get('stats2', {});
@@ -421,7 +422,7 @@ async function sendAndShowStats(id, ok, stat, first) {
   } catch {}
   try {
     const s = await api('/api/stats/' + id), n = Number(s.n);
-    if (!(n >= 3)) { stat.line.textContent = `아직 응시 수가 적어요 (${n || 0}명)`; return; }
+    if (!(n >= 1)) { stat.line.textContent = `아직 응시 수가 적어요 (${n || 0}명)`; return; }
     const total = Number(s.total);
     stat.line.textContent = `${first ? `내 첫 점수 ${first.score} / ${first.total} · ` : ''}전체 평균 ${Number(s.avg)} / ${total} (${Number(s.avg100)}점) · ${n}명 응시`;
     stat.rates.forEach((span, i) => { span.textContent = `오답률 ${Math.round(Number(s.wrong[i]) / n * 100)}%`; });

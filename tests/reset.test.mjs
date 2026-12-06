@@ -45,3 +45,8 @@ test('wrong filter keeps other quizzes whose id merely starts the same way', () 
   const keep = (wrong, id) => wrong.filter((k) => !k.startsWith(id + ':'));
   assert.deepEqual(keep(['ab:0', 'abc:1', 'ab:2'], 'ab'), ['abc:1']);
 });
+
+test('wrong notes: a question leaves the notes only when answered right inside the 오답 노트 quiz', () => {
+  assert.ok(/else if \(quiz\.id === 'wrong'\) notes\.delete\(key\)/.test(html));
+  assert.ok(!/notes\.delete\(key\); else/.test(html), 'old rule: any right answer removed the note');
+});

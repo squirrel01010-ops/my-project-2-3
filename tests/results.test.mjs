@@ -134,14 +134,17 @@ test('getStats: no quiz or no results gives {n:0}', async () => {
 });
 
 test('getStats: below MIN_SHOWN only n is returned', async () => {
-  assert.equal(MIN_SHOWN, 3);
+  assert.equal(MIN_SHOWN, 1);
   const kv = fakeKV();
-  await submitResult(kv, ID, 2, { cid: cidN(1), ok: okOf('11') });
-  assert.deepEqual(await getStats(kv, ID, true), { n: 1 });
-  await submitResult(kv, ID, 2, { cid: cidN(2), ok: okOf('00') });
   const s = await getStats(kv, ID, true);
-  assert.deepEqual(s, { n: 2 });
+  assert.deepEqual(s, { n: 0 });
   assert.deepEqual(Object.keys(s), ['n']);
+});
+
+test('getStats: one result is already shown (MIN_SHOWN = 1)', async () => {
+  const kv = fakeKV();
+  await submitResult(kv, ID, 2, { cid: cidN(1), ok: okOf('10') });
+  assert.deepEqual(await getStats(kv, ID, true), { n: 1, total: 2, avg: 1, avg100: 50, wrong: [0, 1] });
 });
 
 test('getStats: 3 results match the hand calculation', async () => {
