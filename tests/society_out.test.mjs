@@ -125,7 +125,7 @@ each('인구 그림 문제(변천·피라미드)가 2개 이상 검사됨', mock
 });
 
 each('그림 문제 해설에 단원 키워드', all, (q) => {
-  for (const [x, n] of figs(q)) assert.match(x.explanation, /기회비용|순편익|비교 우위|부양비|노령화|인구 변천 모형|인구 피라미드|세계 도시|환율|분쟁|내전|전쟁|석유|석탄|천연가스/, `${n}번`);
+  for (const [x, n] of figs(q)) assert.match(x.explanation, /기회비용|순편익|비교 우위|부양비|노령화|인구 변천 모형|인구 피라미드|세계 도시|다국적|환율|분쟁|내전|전쟁|석유|석탄|천연가스/, `${n}번`);
 });
 
 test('음성: figure가 외부 URL이면 검증 실패', (t) => {
@@ -155,7 +155,7 @@ test('11~20회는 회차마다 문제 유형 구성이 다름(같은 구성이 �
   const sigs = mocks2.map((f) => sig(data[f]));
   assert.equal(new Set(sigs).size, sigs.length);
   // 회차마다 새 유형(행위 주체·폭력·갑을 입장·공간적 분업·세계 도시 표)이 고르게 퍼져야 한다
-  for (const w of ['세계 도시 경쟁력', '갑, 을의 입장', '공간적 분업', '행위 주체', '폭력']) {
+  for (const w of ['다국적 기업 ', '갑, 을의 입장', '공간적 분업', '행위 주체', '폭력']) {
     const k = mocks2.filter((f) => data[f].questions.some((x) => x.question.includes(w))).length;
     assert.ok(k >= 3 && k <= 10, `${w}: ${k}개 회차`);
   }

@@ -159,9 +159,6 @@ CONFLICTS = [('북아일랜드 분쟁', '개신교와 가톨릭 간의 종교 �
              ('멕시코 분쟁', '마약 카르텔과 이를 제압하려는 정부군·시민 자경단 사이에 발생한 분쟁이다'),
              ('우크라이나-러시아 전쟁', '두 나라의 국경 지대에서 전투가 시작되면서 발생한 전쟁이다')]
 
-CITY = [('런던', 1592.4), ('뉴욕', 1505.9), ('도쿄', 1367.2), ('파리', 1356.9), ('싱가포르', 1233.8), ('암스테르담', 1226.5),
-        ('서울', 1189.1), ('베를린', 1182.9), ('멜버른', 1157.2), ('상하이', 1133.8)]
-
 EFF = [  # (환율 상승 시 참인 문장, 환율 상승 시 거짓인 문장)
     ('수출품의 외화 표시 가격이 내려간다', '수출품의 외화 표시 가격이 올라간다'),
     ('수입품의 원화 표시 가격이 올라간다', '수입품의 원화 표시 가격이 내려간다'),
@@ -361,44 +358,25 @@ class Gen2(M.Gen):
         ch = place(rng, n, [r[0] for r in rows[1:]] + [r[0] for r in CONFLICTS if r[0] != n], t)
         return q, ch, f'{n}: {c}.', 6
 
-    # ── 그림: 세계 도시 경쟁력 순위 표 ──
-    def city_rank(self, t):
+    # ── 그림: 입지 조건 표를 보고 다국적 기업의 본사·연구소·생산 공장을 어디에 둘지 짝짓기 ──
+    def mnc_table(self, t):
         rng = self.rng
-        k = rng.choice([6, 7, 8])
-        idx = sorted(rng.sample(range(10), k))
-        rows = [(i + 1, CITY[i][0], CITY[i][1]) for i in idx]
-        neg = rng.random() < .35
-        T, F_ = [], []
-        for _ in range(8):
-            (ra, a, sa), (rb, b, sb) = rng.sample(rows, 2)
-            (T if sa > sb else F_).append(f'{a}의 종합 점수는 {b}보다 높다')
-            d = round(abs(sa - sb), 1)
-            T.append(f'{jo(a, "과", "와")} {b}의 종합 점수 차는 {d}점이다')
-            F_.append(f'{jo(a, "과", "와")} {b}의 종합 점수 차는 {round(d + rng.choice([-1, 1]) * rng.choice([5, 10, 20]), 1)}점이다')
-            hi, lo = (a, b) if ra < rb else (b, a)
-            gap = abs(ra - rb)
-            T.append(f'{hi}의 순위는 {lo}보다 {gap}단계 높다')
-            F_.append(f'{hi}의 순위는 {lo}보다 {gap + rng.choice([1, 2])}단계 높다')
-            F_.append(f'{lo}의 순위는 {hi}보다 {gap}단계 높다')
-        cut = rng.choice([1200, 1300, 1400])
-        cnt = sum(1 for r in rows if r[2] >= cut)
-        T.append(f'종합 점수가 {cut:,}점 이상인 도시는 {cnt}곳이다')
-        F_ += [f'종합 점수가 {cut:,}점 이상인 도시는 {cnt + e}곳이다' for e in (-1, 1, 2) if cnt + e >= 0]
-        T, F_ = list(dict.fromkeys(T)), list(dict.fromkeys(F_))
-        if neg:
-            if len(T) < 4 or not F_:
-                raise Retry
-            right = rng.choice(F_)
-            ch = place(rng, right + '.', [x + '.' for x in rng.sample(T, 4)], t)
-            q = '표는 세계 도시 경쟁력 순위(모리 재단, 2022)의 일부이다. 이에 대한 설명으로 옳지 않은 것은?'
-        else:
-            if len(F_) < 4 or not T:
-                raise Retry
-            right = rng.choice(T)
-            ch = place(rng, right + '.', [x + '.' for x in rng.sample(F_, 4)], t)
-            q = '표는 세계 도시 경쟁력 순위(모리 재단, 2022)의 일부이다. 이에 대한 설명으로 옳은 것은?'
-        fig = dict(type='table', unit='(단위: 점)', header=['순위', '도시', '종합 점수'], rows=[[str(r), c, f'{s:,.1f}'] for r, c, s in rows])
-        ex = '세계 도시 경쟁력 점수: ' + ', '.join(f'{c} {s}' for _, c, s in rows) + f'. 정답: {right}.'
+        names = ['갑국', '을국', '병국', '정국', '무국']
+        cap = rng.sample(range(20, 100, 5), 5)       # 자본·정보·전문 인력 수준(지수)
+        lab = rng.sample(range(5, 45, 5), 5)          # 대학·연구 시설 수(개)
+        wage = rng.sample(range(3, 36), 5)            # 월평균 임금(백 달러)
+        hq, rd, fac = max(range(5), key=lambda i: cap[i]), max(range(5), key=lambda i: lab[i]), min(range(5), key=lambda i: wage[i])
+        if len({hq, rd, fac}) < 3:
+            raise Retry
+        fig = dict(type='table', header=['구분', '자본·정보 수준(지수)', '대학·연구 시설(개)', '월평균 임금(달러)'],
+                   rows=[[names[i], str(cap[i]), str(lab[i]), f'{wage[i] * 100:,}'] for i in range(5)])
+        co = rng.choice('ABCDEFGHJKLMNPQRSTUVWXYZ') + '사'
+        fmt = lambda a, b, c: f'본사 {names[a]}, 연구소 {names[b]}, 생산 공장 {names[c]}'
+        wrongs = [fmt(*p) for p in itertools.permutations(range(5), 3) if p != (hq, rd, fac) and len(set(p) & {hq, rd, fac}) >= 2]
+        q = f'다국적 기업 {co}는 표의 갑~무국에 본사, 연구소, 생산 공장을 한 곳씩 두려고 한다. 입지 조건을 고려할 때 가장 적절하게 짝지은 것은?'
+        ch = place(rng, fmt(hq, rd, fac), wrongs, t)
+        ex = (f'다국적 기업의 공간적 분업: 본사는 자본·정보·우수한 전문 인력을 확보하기 유리한 곳(자본·정보 수준이 가장 높은 {names[hq]}), '
+              f'연구소는 대학과 연구 시설이 밀집한 곳(연구 시설이 가장 많은 {names[rd]}), 생산 공장은 저렴한 노동력을 확보할 수 있는 곳(임금이 가장 낮은 {names[fac]})에 둔다.')
         return q, ch, ex, 6, fig
 
     # ── 그림: 원/달러 환율 표 ──
@@ -524,7 +502,7 @@ class Gen2(M.Gen):
         return q, ch, ex, 2
 
 
-M.FIG_KEYWORDS['city_rank'] = ['세계 도시']
+M.FIG_KEYWORDS['mnc_table'] = ['다국적']
 M.FIG_KEYWORDS['fx_table'] = ['환율']
 
 # 27문제, 작년 시험(27문항: 경제 12, 세계화와 평화 7, 인구 4, 에너지 4)에 맞춘 단원별 문제 수(회차마다 같다)
@@ -550,7 +528,7 @@ def plan_for(n, rng):
     p += ['fx_table'] + choose(rng, ['tf_bogi:4', 'tf_one:4', 'fx'], 1)                                    # 4단원 2
     p += [rng.choice(['comp_max', 'comp_cost'])] if n in RARE_COMP else choose(rng, ['tf_bogi:5', 'tf_one:5', 'trade_view'], 1)  # 5단원 1
     even = n % 2 == 0
-    p += ['city_rank'] + (['map_conf'] if even else []) + choose(rng, ['tf_bogi:6', 'tf_one:6', 'intl_actor', 'violence', 'realism', 'mnc', 'glob_prob', 'conflict', 'conflict2', 'tf_one_b:6'], 6 - even)  # 6단원 7
+    p += ['mnc_table'] + (['map_conf'] if even else []) + choose(rng, ['tf_bogi:6', 'tf_one:6', 'intl_actor', 'violence', 'realism', 'mnc', 'glob_prob', 'conflict', 'conflict2', 'tf_one_b:6'], 6 - even)  # 6단원 7
     p += choose(rng, ['dep', 'transition', 'pyramid'], 2) + choose(rng, ['tf_bogi:7', 'tf_one:7', 'tf_one_b:7'], 2)  # 7단원 4
     p += ['energy'] * 2 + (['map_energy'] + choose(rng, ['res_feat', 'prop3', 'tf_one:8'], 1) if not even else choose(rng, ['res_feat', 'prop3', 'tf_one:8', 'tf_bogi:8'], 2))  # 8단원 4
     return p
