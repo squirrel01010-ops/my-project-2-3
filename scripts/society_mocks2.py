@@ -387,16 +387,6 @@ class Gen2(M.Gen):
         up = rng.random() < .5
         r2 = r1 + step if up else r1 - step
         fig = dict(type='table', unit='(단위: 원)', header=['구분', 'A 시점', 'B 시점'], rows=[['원/달러 환율', f'{r1:,}', f'{r2:,}']])
-        if rng.random() < .5:
-            u = rng.choice([30, 40, 60, 70, 80, 120, 200])
-            amt = step * u
-            word = '증가' if up else '감소'
-            right = f'{amt:,}원 {word}'
-            cands = [f'{amt:,}원 {"감소" if up else "증가"}', f'{r2 * u:,}원 {word}', f'{amt * 2:,}원 {word}', f'{u * step // 10:,}원 {word}', f'{r1 * u:,}원 {word}', f'{(amt // 2):,}원 {word}']
-            ch = place(rng, right, cands, t)
-            q = f'표는 원/달러 환율의 변화를 나타낸 것이다. 미국산 {u}달러짜리 상품을 수입할 때, A 시점과 비교한 B 시점의 원화 지불액 변화로 옳은 것은? (단, 환율 이외의 조건은 고려하지 않는다.)'
-            ex = f'환율 {"상승" if up else "하락"}({r1:,}→{r2:,}원): {u}달러 × {step}원 = {amt:,}원 {word}.'
-            return q, ch, ex, 4, fig
         rows = rng.sample(EFF, 4)
         truth = [True] * rng.choice([2, 2, 3]) + [False]
         truth = (truth + [False] * 4)[:4]
