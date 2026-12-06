@@ -406,12 +406,43 @@ def build2(n):
                 questions=qs)
 
 
+def apply_maps(quizzes):
+    """회차마다 세계 지도 문제 1개를 넣는다(짝수 회차: 국제 분쟁 위치, 홀수 회차: 에너지 자원 주요 국가 위치).
+    다른 문제는 그대로 두고, 같은 정답 번호를 가진 알맞은 문제 하나만 지도 문제로 바꾼다."""
+    import society_maps as SM
+    used = Counter()
+    for n, quiz in zip(range(FIRST, LAST + 1), quizzes):
+        rng = random.Random(3000 + n)
+        qs = quiz['questions']
+        if n % 2 == 0:
+            gens, prefer, fallback = SM.CONF_MAPS, ('conflict', 'conflict2'), lambda q: q['kind'].startswith('tf_') and q['topic'] not in (5, 6, 8)
+        else:
+            gens, prefer, fallback = SM.ENERGY_MAPS, ('tf_one:8', 'tf_bogi:8'), lambda q: q['kind'].startswith('tf_') and q['topic'] in (1, 2, 3, 4, 7)
+        cand = [i for i, q in enumerate(qs) if q['kind'] in prefer and not q['figure']] or [i for i, q in enumerate(qs) if fallback(q) and not q['figure']]
+        i = rng.choice(cand)
+        gen = gens[(n // 2) % len(gens)]
+        t = qs[i]['answer'] - 1
+        for _ in range(400):
+            try:
+                q, ch, ex, topic, fig = gen(rng, t, used)
+            except Retry:
+                continue
+            key = q + '|' + '|'.join(sorted(ch))
+            if key not in M.SEEN and len(set(ch)) == 5:
+                break
+        else:
+            raise RuntimeError(gen.__name__)
+        M.SEEN.add(key)
+        qs[i] = dict(kind='map', question=q, choices=ch, answer=t + 1, explanation=ex, basis=f'프린트 {M.TOPIC[topic]} 단원', topic=topic, figure=fig)
+
+
 if __name__ == '__main__':
     preload()
     rr = random.Random(7)
     RARE_SETS = set(rr.sample(range(FIRST, LAST + 1), 4))
     TOPICS_OUT = {}
     quizzes = [build2(n) for n in range(FIRST, LAST + 1)]
+    apply_maps(quizzes)
     figqs = [q for quiz in quizzes for q in quiz['questions'] if q['figure']]
     for url, q in zip(figs.render([q['figure'] for q in figqs], 'society_mocks2'), figqs):
         q['figure'] = url
@@ -420,7 +451,7 @@ if __name__ == '__main__':
         c = Counter(q['answer'] for q in qs)
         assert len(qs) == 25 and all(c[i] == 5 for i in range(1, 6)), c
         nf = sum(1 for q in qs if q['figure'])
-        assert nf == 5, nf
+        assert nf == 6, nf  # 표·그래프 5개 + 지도 1개
         assert sum('(BP, 2022 자료 기준)' in q['question'] for q in qs) >= 1
         print(n, 'topics', sorted(Counter(q['topic'] for q in qs).items()), 'kinds', sorted(Counter(q['kind'] for q in qs).items()))
         assert sum(q['kind'] in ('opp', 'comp_max', 'comp_cost') for q in qs) <= 1

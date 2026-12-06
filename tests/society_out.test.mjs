@@ -120,7 +120,7 @@ each('인구 그림 문제(변천·피라미드)가 2개 이상 검사됨', mock
 });
 
 each('그림 문제 해설에 단원 키워드', all, (q) => {
-  for (const [x, n] of figs(q)) assert.match(x.explanation, /기회비용|순편익|비교 우위|부양비|노령화|인구 변천 모형|인구 피라미드|세계 도시|환율/, `${n}번`);
+  for (const [x, n] of figs(q)) assert.match(x.explanation, /기회비용|순편익|비교 우위|부양비|노령화|인구 변천 모형|인구 피라미드|세계 도시|환율|분쟁|내전|전쟁|석유|석탄|천연가스/, `${n}번`);
 });
 
 test('음성: figure가 외부 URL이면 검증 실패', (t) => {
@@ -134,9 +134,9 @@ test('음성: figure가 외부 URL이면 검증 실패', (t) => {
 // 11~20회: 국제 문제 비중, 비교 우위·합리적 선택 축소, 회차마다 다른 유형 구성
 const INTL = /세계화|다국적|세계 도시|국제 사회|국제 분쟁|국제 무역|국제 분업|평화|폭력|현실주의|이상주의|자유 무역|보호 무역|환율/;
 const COMP = /비교 우위|기회비용|순편익/;
-each('25문제, 그림 5개, 비교 우위·합리적 선택 문제 1개 이하', mocks2, (q) => {
+each('25문제, 그림 6개(표·그래프 5개 + 지도 1개), 비교 우위·합리적 선택 문제 1개 이하', mocks2, (q) => {
   assert.equal(q.questions.length, 25);
-  assert.equal(figs(q).length, 5);
+  assert.equal(figs(q).length, 6);
   const comp = q.questions.filter((x) => COMP.test(stem(x)) && !/(BP, 2022|<보기>)/.test(stem(x)) || (x.figure && COMP.test(x.explanation)));
   assert.ok(comp.length <= 1, `비교 우위·기회비용 문제 ${comp.length}개`);
 });
@@ -154,4 +154,16 @@ test('11~20회는 회차마다 문제 유형 구성이 다름(같은 구성이 �
     const k = mocks2.filter((f) => data[f].questions.some((x) => x.question.includes(w))).length;
     assert.ok(k >= 3 && k <= 10, `${w}: ${k}개 회차`);
   }
+});
+
+// 지도 문제: 회차마다 정확히 1개, 짝수 회차는 국제 분쟁 위치, 홀수 회차는 에너지 자원 국가 위치
+mocks2.forEach((f, i) => {
+  test(`${f}: 지도 문제 1개(${(i + 11) % 2 === 0 ? '분쟁' : '에너지'})`, (t) => {
+    if (!data[f]) return t.skip('결과 파일 없음');
+    const maps = data[f].questions.filter((x) => /지도/.test(x.question));
+    assert.equal(maps.length, 1);
+    assert.ok(maps[0].figure, '지도 그림 없음');
+    assert.ok((i + 11) % 2 === 0 ? /분쟁|전쟁|내전/.test(maps[0].question + maps[0].explanation) : maps[0].question.includes('(BP, 2022 자료 기준)'));
+    assert.ok(!/지도/.test(data[f].questions.filter((x) => x !== maps[0]).map((x) => x.question).join('')));
+  });
 });

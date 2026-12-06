@@ -110,7 +110,74 @@ def svg_pyramid(f):
     s += text(200, TOP + 17 * ROW + 46, '가로 길이: 연령층별 인구 비율', 15)
     return W, TOP + 17 * ROW + 56, s
 
-DRAW = {'table': svg_table, 'transition': svg_transition, 'pyramid': svg_pyramid}
+# ── 세계 지도: Natural Earth 110m 국가 경계(world-atlas, 퍼블릭 도메인) ──
+MAP_BOX = (-130, 160, -52, 75)  # 경도 최소·최대, 위도 최소·최대
+
+_COUNTRIES = None
+
+def _countries():  # TopoJSON -> {영문 국가명: [고리(점 목록)]}. 처음 한 번만 읽는다.
+    global _COUNTRIES
+    if _COUNTRIES is None:
+        import json
+        topo = json.load(open(os.path.join(HERE, 'data', 'countries-110m.json'), encoding='utf-8'))
+        sx, sy = topo['transform']['scale']
+        tx, ty = topo['transform']['translate']
+        arcs = []
+        for arc in topo['arcs']:
+            x = y = 0
+            pts = []
+            for dx, dy in arc:
+                x += dx
+                y += dy
+                pts.append((x * sx + tx, y * sy + ty))
+            arcs.append(pts)
+        def ring(idx):
+            pts = []
+            for i in idx:
+                a = arcs[i] if i >= 0 else arcs[~i][::-1]
+                pts += a if not pts else a[1:]
+            return pts
+        out = {}
+        for g in topo['objects']['countries']['geometries']:
+            polys = g['arcs'] if g['type'] == 'MultiPolygon' else [g['arcs']]
+            out.setdefault(g['properties']['name'], []).extend(ring(r) for poly in polys for r in poly)
+        _COUNTRIES = out
+    return _COUNTRIES
+
+def map_xy(lon, lat):
+    x0, x1, y0, y1 = MAP_BOX
+    k = (W - 8) / (x1 - x0)
+    return 4 + (lon - x0) * k, 4 + (y1 - lat) * k
+
+def svg_map(f):  # f: {'highlight': [영문 국가명], 'marks': [{'label','lon','lat','kind':'pin'|'tag'}]}
+    x0, x1, y0, y1 = MAP_BOX
+    w, h = W, round((y1 - y0) * (W - 8) / (x1 - x0)) + 8
+    land = ''
+    hi = set(f.get('highlight', []))
+    for name, rings in _countries().items():
+        if name == 'Antarctica':
+            continue
+        d = ''
+        for r in rings:
+            u, off = [], 0.0  # 날짜변경선을 넘는 고리는 경도를 이어 붙인 뒤 ±360도 옮긴 것도 함께 그린다
+            for i, (lo, la) in enumerate(r):
+                if i and abs(lo + off - u[-1][0]) > 180:
+                    off += 360 if lo + off < u[-1][0] else -360
+                u.append((lo + off, la))
+            for sh in (0, 360, -360):
+                d += 'M' + 'L'.join(f'{px:.1f},{py:.1f}' for px, py in (map_xy(lo + sh, la) for lo, la in u)) + 'Z'
+        fill, stroke = ('#495057', '#fff') if name in hi else ('#e3e6ea', '#9aa0a6')
+        land += f'<path d="{d}" fill="{fill}" stroke="{stroke}" stroke-width=".6"/>'
+    marks = ''
+    for m in f.get('marks', []):
+        x, y = map_xy(m['lon'], m['lat'])
+        pin = m.get('kind', 'pin') == 'pin'
+        marks += (f'<circle cx="{x:.1f}" cy="{y:.1f}" r="12" fill="{"#c92a2a" if pin else "#fff"}" stroke="{"#fff" if pin else "#212529"}" stroke-width="1.5"/>'
+                  + text(x, y + 5, m['label'], 15, True, extra=f'fill="{"#fff" if pin else "#000"}"'))
+    return w, h, f'<defs><clipPath id="c"><rect x="0" y="0" width="{w}" height="{h}"/></clipPath></defs><g clip-path="url(#c)">{land}</g>{marks}'
+
+
+DRAW = {'table': svg_table, 'transition': svg_transition, 'pyramid': svg_pyramid, 'map': svg_map}
 
 def has_korean_font():
     try:
