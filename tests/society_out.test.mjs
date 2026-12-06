@@ -57,10 +57,15 @@ each('figure는 JPEG data URL, 길이 제한', all, (q, f) => {
   assert.ok(raw(f).length <= 2000000, `세트 길이 ${raw(f).length}`);
 });
 
-each('정답 1~5가 5개씩', all, (q) => {
+each('정답 1~5가 5개씩', [...mocks, 'society_set.json'], (q) => {
   const c = [0, 0, 0, 0, 0, 0];
   q.questions.forEach((x) => c[x.answer]++);
   assert.deepEqual(c.slice(1), [5, 5, 5, 5, 5]);
+});
+each('27문제: 정답 1~5가 5개 이상 6개 이하(두 번호만 6개)', mocks2, (q) => {
+  const c = [0, 0, 0, 0, 0, 0];
+  q.questions.forEach((x) => c[x.answer]++);
+  assert.deepEqual(c.slice(1).sort(), [5, 5, 5, 6, 6]);
 });
 each('정답은 1~5 정수', ['society_set.json'], (q) => {
   q.questions.forEach((x, i) => assert.ok(Number.isInteger(x.answer) && x.answer >= 1 && x.answer <= 5, `${i + 1}번`));
@@ -134,8 +139,8 @@ test('음성: figure가 외부 URL이면 검증 실패', (t) => {
 // 11~20회: 국제 문제 비중, 비교 우위·합리적 선택 축소, 회차마다 다른 유형 구성
 const INTL = /세계화|다국적|세계 도시|국제 사회|국제 분쟁|국제 무역|국제 분업|평화|폭력|현실주의|이상주의|자유 무역|보호 무역|환율/;
 const COMP = /비교 우위|기회비용|순편익/;
-each('25문제, 그림 5~6개(표·그래프 + 지도 1개), 비교 우위·합리적 선택 문제 1개 이하', mocks2, (q) => {
-  assert.equal(q.questions.length, 25);
+each('27문제(작년 시험과 같은 수), 그림 5~6개(표·그래프 + 지도 1개), 비교 우위·합리적 선택 문제 1개 이하', mocks2, (q) => {
+  assert.equal(q.questions.length, 27);
   assert.ok([5, 6].includes(figs(q).length), `그림 ${figs(q).length}개`);
   const comp = q.questions.filter((x) => COMP.test(stem(x)) && !/(BP, 2022|<보기>)/.test(stem(x)) || (x.figure && COMP.test(x.explanation)));
   assert.ok(comp.length <= 1, `비교 우위·기회비용 문제 ${comp.length}개`);
@@ -168,7 +173,7 @@ mocks2.forEach((f, i) => {
   });
 });
 
-// 단원별 문제 수: 1단원 2, 2단원 3, 3단원 3, 4단원 3, 5단원 2, 6단원 5, 7단원 3, 8단원 4 (생성기가 scripts/out/topics2.json 에 단원을 적어 둔다)
+// 단원별 문제 수(작년 27문항 비율): 1단원 4, 2단원 2, 3단원 3, 4단원 2, 5단원 1, 6단원 7, 7단원 4, 8단원 4 (생성기가 scripts/out/topics2.json 에 단원을 적어 둔다)
 test('11~20회 단원별 문제 수', (t) => {
   const f = new URL('topics2.json', OUT);
   if (!fs.existsSync(f)) return t.skip('topics2.json 없음');
@@ -176,7 +181,7 @@ test('11~20회 단원별 문제 수', (t) => {
   for (let n = 11; n <= 20; n++) {
     const c = {};
     T[n].forEach((u) => (c[u] = (c[u] || 0) + 1));
-    assert.deepEqual(c, { 1: 2, 2: 3, 3: 3, 4: 3, 5: 2, 6: 5, 7: 3, 8: 4 }, `${n}회`);
+    assert.deepEqual(c, { 1: 4, 2: 2, 3: 3, 4: 2, 5: 1, 6: 7, 7: 4, 8: 4 }, `${n}회`);
   }
 });
 

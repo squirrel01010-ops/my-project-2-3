@@ -494,6 +494,8 @@ class Gen2(M.Gen):
                     ban = {'혼합 경제 체제': {'시장 경제 체제'}, '시장 경제 체제': {'혼합 경제 체제'}}.get(sub, set())  # 겹치는 특징은 거짓 보기로 쓰지 않는다
                     pool = [c for k in names if k != sub and k not in ban for c in ECON[k]]
                 pool = [c for c in pool if c not in used]
+                if not pool:
+                    raise Retry
                 c = rng.choice(pool)
                 used.add(c)
                 stm.append(f'{jo(sub, "은", "는")} {c}')
@@ -506,8 +508,9 @@ class Gen2(M.Gen):
 M.FIG_KEYWORDS['city_rank'] = ['세계 도시']
 M.FIG_KEYWORDS['fx_table'] = ['환율']
 
-# 단원별 문제 수(회차마다 같다): 1단원 2, 2단원 3, 3단원 3, 4단원 3, 5단원 2, 6단원 5, 7단원 3, 8단원 4
-UNIT_COUNT = {1: 2, 2: 3, 3: 3, 4: 3, 5: 2, 6: 5, 7: 3, 8: 4}
+# 27문제, 작년 시험(27문항: 경제 12, 세계화와 평화 7, 인구 4, 에너지 4)에 맞춘 단원별 문제 수(회차마다 같다)
+UNIT_COUNT = {1: 4, 2: 2, 3: 3, 4: 2, 5: 1, 6: 7, 7: 4, 8: 4}
+N_Q = sum(UNIT_COUNT.values())
 KU = Counter()  # 많이 쓴 유형은 덜 고른다
 RARE_OPP, RARE_COMP = set(), set()  # 합리적 선택(기회비용)·비교 우위 그림 문제가 들어가는 회차(드물게)
 MAP_USED = Counter()
@@ -522,14 +525,14 @@ def choose(rng, menu, k):
 
 def plan_for(n, rng):
     """회차 n의 문제 구성: 단원마다 유형 목록에서 골라, 회차마다 유형 조합이 달라진다."""
-    p = choose(rng, ['tf_bogi:1', 'tf_one:1', 'cap'], 2)                                                     # 1단원 2
-    p += (['opp'] if n in RARE_OPP else []) + choose(rng, ['tf_bogi:2', 'tf_one:2', 'econ_sys', 'tf_one_b:2'], 3 - (n in RARE_OPP))  # 2단원 3
+    p = choose(rng, ['tf_bogi:1', 'tf_one:1', 'cap', 'tf_one_b:1', 'tf_bogi_b:1'], 4)                           # 1단원 4
+    p += (['opp'] if n in RARE_OPP else []) + choose(rng, ['tf_bogi:2', 'tf_one:2', 'econ_sys', 'tf_one_b:2'], 2 - (n in RARE_OPP))  # 2단원 2
     p += choose(rng, ['tf_bogi:3', 'tf_one:3', 'ext', 'goods'], 3)                                         # 3단원 3
-    p += ['fx_table'] + choose(rng, ['tf_bogi:4', 'tf_one:4', 'fx'], 2)                                    # 4단원 3
-    p += (([rng.choice(['comp_max', 'comp_cost'])] if n in RARE_COMP else []) + choose(rng, ['tf_bogi:5', 'tf_one:5', 'trade_view'], 2 - (n in RARE_COMP)))  # 5단원 2
+    p += ['fx_table'] + choose(rng, ['tf_bogi:4', 'tf_one:4', 'fx'], 1)                                    # 4단원 2
+    p += [rng.choice(['comp_max', 'comp_cost'])] if n in RARE_COMP else choose(rng, ['tf_bogi:5', 'tf_one:5', 'trade_view'], 1)  # 5단원 1
     even = n % 2 == 0
-    p += ['city_rank'] + (['map_conf'] if even else []) + choose(rng, ['tf_bogi:6', 'tf_one:6', 'intl_actor', 'violence', 'realism', 'mnc', 'glob_prob', 'conflict', 'conflict2'], 4 - even)  # 6단원 5
-    p += choose(rng, ['dep', 'transition', 'pyramid'], 2) + choose(rng, ['tf_bogi:7', 'tf_one:7'], 1)       # 7단원 3
+    p += ['city_rank'] + (['map_conf'] if even else []) + choose(rng, ['tf_bogi:6', 'tf_one:6', 'intl_actor', 'violence', 'realism', 'mnc', 'glob_prob', 'conflict', 'conflict2', 'tf_one_b:6'], 6 - even)  # 6단원 7
+    p += choose(rng, ['dep', 'transition', 'pyramid'], 2) + choose(rng, ['tf_bogi:7', 'tf_one:7', 'tf_one_b:7'], 2)  # 7단원 4
     p += ['energy'] * 2 + (['map_energy'] + choose(rng, ['res_feat', 'prop3', 'tf_one:8'], 1) if not even else choose(rng, ['res_feat', 'prop3', 'tf_one:8', 'tf_bogi:8'], 2))  # 8단원 4
     return p
 
@@ -541,7 +544,7 @@ def build2(n):
     g.n = n
     plan = plan_for(n, rng)
     rng.shuffle(plan)
-    targets = [i for i in range(5) for _ in range(5)]
+    targets = [i for i in range(5) for _ in range(N_Q // 5)] + rng.sample(range(5), N_Q % 5)  # 27문제: 정답 번호 5개씩 + 2개 번호는 6개
     rng.shuffle(targets)
     qs = []
     for kind, t in zip(plan, targets):
@@ -588,7 +591,7 @@ if __name__ == '__main__':
     for n, quiz in zip(range(FIRST, LAST + 1), quizzes):
         qs = quiz['questions']
         c = Counter(q['answer'] for q in qs)
-        assert len(qs) == 25 and all(c[i] == 5 for i in range(1, 6)), c
+        assert len(qs) == N_Q and sorted(c.values()) == [5, 5, 5, 6, 6], c
         units = Counter(q['topic'] for q in qs)
         assert dict(units) == UNIT_COUNT, (n, sorted(units.items()))
         nf = sum(1 for q in qs if q['figure'])
