@@ -229,7 +229,7 @@ class Gen:
     # ── 에너지 자원 암기: 프린트 60~61쪽 수치만 쓴다 ──
     def energy(self, t):
         rng = self.rng
-        kinds = ['rank', 'bogi', 'pct', 'korea', 'res']
+        kinds = ['rank', 'bogi', 'korea', 'res']  # 비중(%) 고르기는 소유자 요청으로 뺐다
         kind = kinds[(self.n + self.ecount) % len(kinds)]
         self.ecount += 1
         src = '(BP, 2022 자료 기준)'
@@ -247,13 +247,6 @@ class Gen:
             ch = place(rng, lst[r - 1][0], sorted(pool), t)
             q = f'{res} {cat}량 {r}위 국가로 옳은 것은? {src}'
             return q, ch, f'{line(res, cat)}. {r}위는 {lst[r - 1][0]}이다. (에너지 자원의 생산·소비·수출·수입 국가)', 8
-        if kind == 'pct':
-            res, cat, i = pick([(a, b, i) for a in ENERGY for b in ENERGY[a] for i, (c, p) in enumerate(ENERGY[a][b]) if p is not None], key=lambda x: x)
-            c, p = ENERGY[res][cat][i]
-            nums = {x for a in ENERGY.values() for b in a.values() for _, x in b if x is not None} | {x for b in KOR_IMPORT.values() for _, x in b}
-            ch = place(rng, f'{p}%', [f'{x}%' for x in sorted(nums - {p}, key=lambda x: abs(x - p))[:8]], t)
-            q = f'{res} {cat}량에서 {jo(c, '이', '가')} 차지하는 비중으로 옳은 것은? {src}'
-            return q, ch, f'{line(res, cat)}. {jo(c, '은', '는')} {p}%이다. (에너지 자원의 생산·소비·수출·수입 국가 비중)', 8
         if kind == 'korea':
             res = pick(list(KOR_IMPORT), key=lambda x: x)
             lst = KOR_IMPORT[res]
